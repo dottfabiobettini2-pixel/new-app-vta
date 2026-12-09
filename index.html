@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Censimento Arboreo &amp; Valutazione VTA</title>
+  <meta name="theme-color" content="#1b4332" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rilievo VTA" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Leaflet Map & CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- html2canvas & jsPDF for A3 Vertical & Scheda VTA PDF Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- JSZip, docx.js & FileSaver for Word (.docx) Template Compilation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f7f5;
+      color: #1e293b;
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Ottimizzazione iPhone 15 Safe Area (Dynamic Island & Home Bar) */
+    .safe-top-header {
+      padding-top: max(env(safe-area-inset-top), 0.75rem);
+    }
+    .safe-bottom-pad {
+      padding-bottom: max(env(safe-area-inset-bottom), 1.25rem);
+    }
+    .tab-active {
+      border-bottom: 3px solid #1b4332;
+      color: #1b4332;
+      font-weight: 600;
+    }
+    #map {
+      height: 520px;
+      width: 100%;
+      border-radius: 0.75rem;
+      z-index: 1;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 3px;
+    }
+    /* Evidenziazione ABBATTIMENTO */
+    select.abbattimento-selected {
+      background-color: #fef2f2 !important;
+      border-color: #dc2626 !important;
+      color: #b91c1c !important;
+      font-weight: 700 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER OTTIMIZZATO PER IPHONE 15 -->
+  <header class="bg-[#1b4332] text-white shadow-md sticky top-0 z-30 safe-top-header">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2">
+      <!-- Titolo compatto e non sovrapposto -->
+      <div class="flex items-center gap-2.5 min-w-0 flex-1">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-[#2d6a4f] border border-[#52b788]/40 flex items-center justify-center shadow-inner">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-[#b7e4c7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22v-7" stroke-linecap="round"/>
+            <path d="M9 22h6" stroke-linecap="round"/>
+            <path d="M12 15c-4.4 0-8-3.1-8-7 0-2.8 1.9-5.2 4.6-6.3C9.6 1.2 10.8 1 12 1s2.4.2 3.4.7C18.1 2.8 20 5.2 20 8c0 3.9-3.6 7-8 7z" fill="#40916c" fill-opacity="0.35"/>
+            <path d="M12 11l3-3M12 13l-3-3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-bold tracking-tight leading-tight truncate">Censimento &amp; VTA</h1>
+          <p class="text-[11px] sm:text-xs text-[#b7e4c7] truncate">Rilievo Arboreo &amp; GPS</p>
+        </div>
+      </div>
+
+      <!-- Pulsanti Header ben distanziati e sempre visibili su iPhone 15 -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Pulsante Template Word -->
+        <label id="templateBtnLabel" title="Sostituisci il template .docx incorporato" class="cursor-pointer flex items-center justify-center gap-1 text-xs bg-[#2d6a4f] hover:bg-[#40916c] text-white px-2.5 py-2 rounded-lg border border-[#52b788]/30 transition">
+          <i data-lucide="file-check-2" class="w-4 h-4 text-[#b7e4c7] shrink-0"></i>
+          <span class="hidden md:inline" id="templateStatusText">Template VTA ✓</span>
+          <input type="file" accept=".docx" class="hidden" onchange="handleTemplateUpload(event)" />
+        </label>
+
+        <!-- Pulsante API Key Gemini -->
+        <button type="button" onclick="openApiKeyModal()" title="Chiave Gemini API" class="flex items-center justify-center gap-1 text-xs bg-[#2d6a4f] hover:bg-[#40916c] text-white px-2.5 py-2 rounded-lg border border-[#52b788]/30 transition">
+          <i data-lucide="key" class="w-4 h-4 text-[#b7e4c7] shrink-0"></i>
+          <span class="hidden sm:inline" id="apiKeyStatusText">Gemini API</span>
+        </button>
+
+        <!-- Tasto Nuova Scheda completo e mai tagliato -->
+        <button type="button" onclick="resetForm()" class="flex items-center justify-center gap-1 text-xs font-semibold bg-white text-[#1b4332] hover:bg-[#b7e4c7] px-2.5 sm:px-3.5 py-2 rounded-lg shadow-sm transition whitespace-nowrap">
+          <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i>
+          <span>Nuova</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white border-b border-slate-200 text-slate-600">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex space-x-4 sm:space-x-6 overflow-x-auto">
+        <button id="tab-btn-scheda" onclick="switchTab('scheda')" class="py-2.5 sm:py-3 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5 tab-active">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          Scheda VTA
+        </button>
+        <button id="tab-btn-archivio" onclick="switchTab('archivio')" class="py-2.5 sm:py-3 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5 hover:text-[#1b4332]">
+          <i data-lucide="folder-tree" class="w-4 h-4"></i>
+          Archivio (<span id="count-badge">0</span>)
+        </button>
+        <button id="tab-btn-mappa" onclick="switchTab('mappa')" class="py-2.5 sm:py-3 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5 hover:text-[#1b4332]">
+          <i data-lucide="map-pin" class="w-4 h-4"></i>
+          Ortofoto &amp; Tavola A3
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 safe-bottom-pad">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: SCHEDA RILIEVO VTA                  -->
+    <!-- ========================================== -->
+    <section id="view-scheda" class="space-y-5">
+      <form id="vtaForm" onsubmit="saveTree(event)" class="space-y-5">
+        <input type="hidden" id="editId" value="" />
+
+        <!-- 1. IDENTIFICAZIONE E LOCALIZZAZIONE -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-[#2d6a4f] text-white px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4 text-[#b7e4c7]"></i>
+              <h2 class="text-xs sm:text-sm font-semibold uppercase tracking-wider">1. Identificazione e Localizzazione</h2>
+            </div>
+            <!-- TASTO PUNTO 2: COPIA INTESTAZIONE E INCREMENTA ALBERO N° -->
+            <button type="button" onclick="duplicateHeaderNextTree()" class="inline-flex items-center gap-1.5 bg-[#b7e4c7] hover:bg-white text-[#1b4332] font-bold text-xs px-3 py-1.5 rounded-lg shadow-sm transition">
+              <i data-lucide="copy-plus" class="w-3.5 h-3.5"></i>
+              <span>Nuova Scheda +1 Albero</span>
+            </button>
+          </div>
+          <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Albero N° *</label>
+              <input type="text" id="albero_n" required placeholder="es. 001" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Data Rilievo *</label>
+              <input type="date" id="data" required class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Committente</label>
+              <input type="text" id="committente" placeholder="Ente / Privato" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Operatore</label>
+              <input type="text" id="operatore" placeholder="Dott. Per. Agr. Fabio Bettini" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Specie (Nome scientifico / comune) *</label>
+              <input type="text" id="specie" required placeholder="es. Pinus pinea L. (Pino domestico)" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Ubicazione / Via / Parco</label>
+              <input type="text" id="ubicazione" placeholder="es. Viale delle Rimembranze" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Città / Comune</label>
+              <input type="text" id="citta" placeholder="es. Roma (RM)" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]" />
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-4">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Coordinate GPS (Lat, Lon)</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="gps" placeholder="es. 41.902782, 12.496366" class="flex-1 rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]" />
+                <button type="button" onclick="getGPS()" class="inline-flex items-center justify-center gap-1.5 bg-[#e8f3ee] hover:bg-[#d1e7dd] text-[#1b4332] font-semibold text-xs px-4 py-2.5 rounded-lg border border-[#b7e4c7] transition">
+                  <i data-lucide="crosshair" class="w-4 h-4"></i>
+                  Acquisisci GPS Dispositivo
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. RILIEVO DENDROMETRICO E STRUTTURALE -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-[#2d6a4f] text-white px-4 sm:px-5 py-3 flex items-center gap-2">
+            <i data-lucide="ruler" class="w-4 h-4 text-[#b7e4c7]"></i>
+            <h2 class="text-xs sm:text-sm font-semibold uppercase tracking-wider">2. Rilievo Dendrometrico e Strutturale</h2>
+          </div>
+          <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Altezza appross. albero (m)</label>
+              <input type="number" step="0.1" id="h_albero" placeholder="es. 14.5" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Altezza tronco libero (m)</label>
+              <input type="number" step="0.1" id="h_tronco" placeholder="es. 3.2" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Circonferenza fusto (cm)</label>
+              <input type="number" step="1" id="circ_fusto" placeholder="es. 145" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Diametro med. chioma (m)</label>
+              <input type="number" step="0.1" id="diam_chioma" placeholder="es. 8.0" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Biforcazione (Sì, No, Quota)</label>
+              <input type="text" id="biforcazione" placeholder="es. No / Sì a 2,5 m" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]" />
+            </div>
+            <!-- PUNTO 3: INCLINAZIONE + TASTO CAMERA INCLINOMETRO & BUSSOLA -->
+            <div class="sm:col-span-2 lg:col-span-1">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Inclinazione</label>
+              <div class="flex gap-1.5">
+                <input type="text" id="inclinazione" placeholder="es. 12° Nord-Est" class="flex-1 min-w-0 rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]" />
+                <button type="button" onclick="openInclinometerModal()" title="Rileva inclinazione con fotocamera e bussola" class="shrink-0 inline-flex items-center gap-1 bg-[#1b4332] hover:bg-[#2d6a4f] text-white text-xs font-semibold px-2.5 py-2 rounded-lg shadow-sm transition">
+                  <i data-lucide="compass" class="w-4 h-4 text-[#b7e4c7]"></i>
+                  <span>Rileva</span>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Stadio</label>
+              <select id="stadio" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]">
+                <option value="">-- Seleziona --</option>
+                <option value="Giovane">Giovane</option>
+                <option value="Adulto">Adulto</option>
+                <option value="Maturo">Maturo</option>
+                <option value="Senescente">Senescente</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Forza</label>
+              <select id="forza" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]">
+                <option value="">-- Seleziona --</option>
+                <option value="Elevata">Elevata</option>
+                <option value="Normale">Normale</option>
+                <option value="Ridotta">Ridotta</option>
+                <option value="Deperiente">Deperiente</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ESAME VISIVO -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-[#2d6a4f] text-white px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="eye" class="w-4 h-4 text-[#b7e4c7]"></i>
+              <h2 class="text-xs sm:text-sm font-semibold uppercase tracking-wider">3. Rilievo mediante Analisi Visiva</h2>
+            </div>
+            <button type="button" id="btnGeminiRefine" onclick="refineObservationsWithGemini()" class="inline-flex items-center gap-1.5 bg-[#b7e4c7] hover:bg-white text-[#1b4332] font-semibold text-xs px-3 py-1.5 rounded-lg shadow-sm transition">
+              <span>✨ Correggi con Gemini</span>
+            </button>
+          </div>
+          <div class="p-4 sm:p-5 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Osservazioni Chioma</label>
+              <textarea id="obs_chioma" rows="2" placeholder="Note su disseccamenti, rami spezzati, patogeni fogliari, asimmetria..." class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Osservazioni Fusto</label>
+              <textarea id="obs_fusto" rows="2" placeholder="Note su lesioni corticali, cavità, carpofori fungini, essudati, corteccia inclusa..." class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Osservazioni Colletto / Zona Rw</label>
+              <textarea id="obs_colletto" rows="2" placeholder="Note su contrafforti radicali, sollevamento zolla, scavi, pavimentazione, carpofori al colletto..." class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. STABILITÀ E VALUTAZIONE VTA -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-[#2d6a4f] text-white px-4 sm:px-5 py-3 flex items-center gap-2">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-[#b7e4c7]"></i>
+            <h2 class="text-xs sm:text-sm font-semibold uppercase tracking-wider">4. Classe C.P.C. e Interventi Proposti</h2>
+          </div>
+          <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Classe C.P.C. Proposta *</label>
+              <select id="cpc" required class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]">
+                <option value="">-- Seleziona Classe C.P.C. --</option>
+                <option value="A">A - Trascurabile</option>
+                <option value="B">B - Bassa</option>
+                <option value="C">C - Moderata</option>
+                <option value="C/D">C/D - Elevata</option>
+                <option value="D">D - Estrema</option>
+              </select>
+            </div>
+            <!-- PUNTO 4: MENU A TENDINA RIVEDIBILITÀ -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Rivedibilità</label>
+              <select id="rivedibilita" onchange="updateRivedibilitaStyle()" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]">
+                <option value="">-- Seleziona Rivedibilità --</option>
+                <option value="3 mesi">3 mesi</option>
+                <option value="6 mesi">6 mesi</option>
+                <option value="1 anno">1 anno</option>
+                <option value="2 anni">2 anni</option>
+                <option value="3 anni">3 anni</option>
+                <option value="ABBATTIMENTO">ABBATTIMENTO</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Interventi Proposti</label>
+              <textarea id="interventi" rows="3" placeholder="es. Rimonda del secco, consolidamento dinamico, approfondimento strumentale..." class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f] focus:border-[#2d6a4f]"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. DOCUMENTAZIONE FOTOGRAFICA (PUNTO 5: TASTO VISIBILE SCATTA FOTO + GALLERIA) -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-[#2d6a4f] text-white px-4 sm:px-5 py-3 flex items-center gap-2">
+            <i data-lucide="camera" class="w-4 h-4 text-[#b7e4c7]"></i>
+            <h2 class="text-xs sm:text-sm font-semibold uppercase tracking-wider">5. Documentazione Fotografica (4 Slot Template)</h2>
+          </div>
+          <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Slot 1 -->
+            <div class="border border-dashed border-slate-300 rounded-xl p-3 text-center bg-slate-50 flex flex-col justify-between">
+              <span class="text-xs font-semibold text-slate-700 mb-2">Foto 1 · Generale (foto_gen)</span>
+              <div id="preview-foto1" class="h-36 bg-white rounded-lg border border-slate-200 flex items-center justify-center overflow-hidden mb-2">
+                <span class="text-xs text-slate-400">Nessuna foto</span>
+              </div>
+              <div class="flex gap-1.5">
+                <label class="flex-1 cursor-pointer bg-[#1b4332] hover:bg-[#2d6a4f] text-white text-xs font-semibold py-2 px-2 rounded-lg transition inline-flex items-center justify-center gap-1">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                  <span>Scatta foto</span>
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, 1)" />
+                </label>
+                <label title="Scegli da Galleria" class="cursor-pointer bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium py-2 px-2.5 rounded-lg transition inline-flex items-center justify-center">
+                  <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                  <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 1)" />
+                </label>
+                <button type="button" onclick="clearPhoto(1)" title="Rimuovi" class="bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold py-2 px-2.5 rounded-lg">✕</button>
+              </div>
+            </div>
+
+            <!-- Slot 2 -->
+            <div class="border border-dashed border-slate-300 rounded-xl p-3 text-center bg-slate-50 flex flex-col justify-between">
+              <span class="text-xs font-semibold text-slate-700 mb-2">Foto 2 · Particolari 1 (foto_part1)</span>
+              <div id="preview-foto2" class="h-36 bg-white rounded-lg border border-slate-200 flex items-center justify-center overflow-hidden mb-2">
+                <span class="text-xs text-slate-400">Nessuna foto</span>
+              </div>
+              <div class="flex gap-1.5">
+                <label class="flex-1 cursor-pointer bg-[#1b4332] hover:bg-[#2d6a4f] text-white text-xs font-semibold py-2 px-2 rounded-lg transition inline-flex items-center justify-center gap-1">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                  <span>Scatta foto</span>
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, 2)" />
+                </label>
+                <label title="Scegli da Galleria" class="cursor-pointer bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium py-2 px-2.5 rounded-lg transition inline-flex items-center justify-center">
+                  <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                  <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 2)" />
+                </label>
+                <button type="button" onclick="clearPhoto(2)" title="Rimuovi" class="bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold py-2 px-2.5 rounded-lg">✕</button>
+              </div>
+            </div>
+
+            <!-- Slot 3 -->
+            <div class="border border-dashed border-slate-300 rounded-xl p-3 text-center bg-slate-50 flex flex-col justify-between">
+              <span class="text-xs font-semibold text-slate-700 mb-2">Foto 3 · Particolari 2 (foto_part2)</span>
+              <div id="preview-foto3" class="h-36 bg-white rounded-lg border border-slate-200 flex items-center justify-center overflow-hidden mb-2">
+                <span class="text-xs text-slate-400">Nessuna foto</span>
+              </div>
+              <div class="flex gap-1.5">
+                <label class="flex-1 cursor-pointer bg-[#1b4332] hover:bg-[#2d6a4f] text-white text-xs font-semibold py-2 px-2 rounded-lg transition inline-flex items-center justify-center gap-1">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                  <span>Scatta foto</span>
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, 3)" />
+                </label>
+                <label title="Scegli da Galleria" class="cursor-pointer bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium py-2 px-2.5 rounded-lg transition inline-flex items-center justify-center">
+                  <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                  <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 3)" />
+                </label>
+                <button type="button" onclick="clearPhoto(3)" title="Rimuovi" class="bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold py-2 px-2.5 rounded-lg">✕</button>
+              </div>
+            </div>
+
+            <!-- Slot 4 -->
+            <div class="border border-dashed border-slate-300 rounded-xl p-3 text-center bg-slate-50 flex flex-col justify-between">
+              <span class="text-xs font-semibold text-slate-700 mb-2">Foto 4 · Inclinazione / Dettaglio</span>
+              <div id="preview-foto4" class="h-36 bg-white rounded-lg border border-slate-200 flex items-center justify-center overflow-hidden mb-2">
+                <span class="text-xs text-slate-400">Nessuna foto</span>
+              </div>
+              <div class="flex gap-1.5">
+                <label class="flex-1 cursor-pointer bg-[#1b4332] hover:bg-[#2d6a4f] text-white text-xs font-semibold py-2 px-2 rounded-lg transition inline-flex items-center justify-center gap-1">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                  <span>Scatta foto</span>
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, 4)" />
+                </label>
+                <label title="Scegli da Galleria" class="cursor-pointer bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium py-2 px-2.5 rounded-lg transition inline-flex items-center justify-center">
+                  <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                  <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 4)" />
+                </label>
+                <button type="button" onclick="clearPhoto(4)" title="Rimuovi" class="bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold py-2 px-2.5 rounded-lg">✕</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTION BAR (PUNTO 6: EXPORT VTA ANCHE IN PDF + WORD + SALVA) -->
+        <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="exportCurrentSchedaPDF()" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-red-50 text-red-700 border border-red-300 font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl shadow-sm transition">
+            <i data-lucide="file-down" class="w-4 h-4"></i>
+            Esporta Scheda VTA (.pdf)
+          </button>
+          <button type="button" onclick="exportCurrentSchedaDocx()" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-[#1b4332] border border-[#2d6a4f] font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl shadow-sm transition">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            Esporta Template Word (.docx)
+          </button>
+          <button type="submit" class="inline-flex items-center justify-center gap-2 bg-[#1b4332] hover:bg-[#2d6a4f] text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            Salva Scheda nell'Archivio
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: ARCHIVIO ALBERI                     -->
+    <!-- ========================================== -->
+    <section id="view-archivio" class="hidden space-y-5">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#1b4332]">Archivio Alberi Censiti</h2>
+            <p class="text-xs text-slate-500">Gestisci, modifica o esporta in Word (.docx) o PDF (.pdf) le schede VTA salvate in locale.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportAllArchivePDF()" class="inline-flex items-center gap-1.5 bg-red-700 hover:bg-red-800 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              Esporta Tutto in PDF
+            </button>
+            <button onclick="exportAllArchiveDocx()" class="inline-flex items-center gap-1.5 bg-[#1b4332] hover:bg-[#2d6a4f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+              <i data-lucide="files" class="w-4 h-4"></i>
+              Esporta Tutto in Word
+            </button>
+            <button onclick="exportArchiveJSON()" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Backup JSON
+            </button>
+            <label class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium px-3 py-2 rounded-lg cursor-pointer transition">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              Ripristina JSON
+              <input type="file" accept=".json" class="hidden" onchange="importArchiveJSON(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-[#e8f3ee] text-[#1b4332] text-xs uppercase">
+                <th class="py-3 px-3 rounded-tl-lg">N°</th>
+                <th class="py-3 px-3">Specie</th>
+                <th class="py-3 px-3">Ubicazione</th>
+                <th class="py-3 px-3">Circ. (cm)</th>
+                <th class="py-3 px-3">H (m)</th>
+                <th class="py-3 px-3">C.P.C.</th>
+                <th class="py-3 px-3">Rivedibilità</th>
+                <th class="py-3 px-3 text-right rounded-tr-lg">Azioni</th>
+              </tr>
+            </thead>
+            <tbody id="archiveTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: ORTOFOTO GPS & TAVOLA A3 VERTICALE  -->
+    <!-- ========================================== -->
+    <section id="view-mappa" class="hidden space-y-5">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#1b4332]">Ortofoto GPS &amp; Tavola UNI A3 Verticale</h2>
+            <p class="text-xs text-slate-500">Visualizzazione satellitare degli esemplari censiti per classe C.P.C. ed esportazione tavola tecnica A3.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="centerMapOnTrees()" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition">
+              <i data-lucide="maximize-2" class="w-4 h-4"></i>
+              Centra Alberi
+            </button>
+            <button onclick="exportA3VerticalWord()" class="inline-flex items-center gap-1.5 bg-[#2d6a4f] hover:bg-[#1b4332] text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition">
+              <i data-lucide="file-text" class="w-4 h-4"></i>
+              Tavola A3 Word (.docx)
+            </button>
+            <button onclick="exportA3VerticalPDF()" class="inline-flex items-center gap-1.5 bg-[#1b4332] hover:bg-[#081c15] text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              Tavola A3 PDF
+            </button>
+          </div>
+        </div>
+
+        <div id="mapContainer" class="relative border border-slate-300 rounded-xl overflow-hidden">
+          <div id="map"></div>
+          <div class="bg-white/95 backdrop-blur-sm border-t border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span class="font-bold text-[#1b4332] uppercase tracking-wider">Legenda Classi C.P.C.:</span>
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#16a34a] inline-block border border-white shadow"></span> <strong>A</strong> (Trascurabile)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#2563eb] inline-block border border-white shadow"></span> <strong>B</strong> (Bassa)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#eab308] inline-block border border-white shadow"></span> <strong>C</strong> (Moderata)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#f97316] inline-block border border-white shadow"></span> <strong>C/D</strong> (Elevata)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#dc2626] inline-block border border-white shadow"></span> <strong>D</strong> (Estrema)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL RILEVAMENTO INCLINAZIONE (PUNTO 3)   -->
+  <!-- ========================================== -->
+  <div id="inclinometerModal" class="hidden fixed inset-0 bg-black z-50 flex flex-col justify-between">
+    <!-- Barra superiore -->
+    <div class="bg-black/80 text-white px-4 py-3 flex items-center justify-between safe-top-header z-10 border-b border-white/15">
+      <div>
+        <h3 class="text-sm font-bold text-[#b7e4c7]">Inclinometro &amp; Bussola VTA</h3>
+        <p class="text-[11px] text-slate-300">Allinea il fusto con la linea rossa mobile o inclina l'iPhone</p>
+      </div>
+      <button type="button" onclick="closeInclinometerModal()" class="bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
+        Chiudi ✕
+      </button>
+    </div>
+
+    <!-- Area Video + Overlay Linea Fissa Verticale e Linea Mobile -->
+    <div class="relative flex-1 bg-slate-950 overflow-hidden flex items-center justify-center">
+      <video id="inclCameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+
+      <!-- Griglia e linee di riferimento -->
+      <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+        <!-- Cerchio goniometro -->
+        <div class="w-64 h-64 rounded-full border border-white/30 flex items-center justify-center relative">
+          <span class="absolute -top-5 text-[10px] font-bold text-emerald-300 bg-black/60 px-1.5 rounded">0° VERTICALE</span>
+          <span class="absolute -left-8 text-[10px] text-white/70">-45°</span>
+          <span class="absolute -right-8 text-[10px] text-white/70">+45°</span>
+        </div>
+
+        <!-- LINEA FISSA VERTICALE (PIOMBO - VERDE) -->
+        <div class="absolute top-0 bottom-0 w-0.5 bg-emerald-400/90 shadow-[0_0_8px_rgba(52,211,153,0.9)]"></div>
+
+        <!-- LINEA MOBILE INCLINAZIONE (ROSSA) -->
+        <div id="inclMobileLine" class="absolute h-[85%] w-1 bg-red-500 rounded-full shadow-[0_0_10px_rgba(239,68,68,0.95)] origin-center transition-transform duration-75" style="transform: rotate(0deg);">
+          <div class="w-3.5 h-3.5 rounded-full bg-red-500 border-2 border-white -ml-[5px] mt-4"></div>
+          <div class="w-3.5 h-3.5 rounded-full bg-red-500 border-2 border-white -ml-[5px] absolute bottom-4"></div>
+        </div>
+      </div>
+
+      <!-- Box lettura in tempo reale in alto -->
+      <div class="absolute top-3 left-3 right-3 flex justify-between items-start gap-2 pointer-events-none">
+        <div class="bg-black/75 backdrop-blur-md border border-white/20 rounded-xl px-3.5 py-2 text-white">
+          <div class="text-[10px] uppercase tracking-wider text-slate-300">Inclinazione Rilevata</div>
+          <div id="inclReadoutDeg" class="text-2xl font-extrabold text-amber-400">0°</div>
+          <div id="inclReadoutDir" class="text-xs font-semibold text-emerald-300">Direzione: Nord (0°)</div>
+        </div>
+        <button type="button" id="btnEnableSensors" onclick="requestIosMotionPermission()" class="pointer-events-auto bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3 py-2 rounded-xl shadow-lg">
+          Attiva Sensori iPhone
+        </button>
+      </div>
+    </div>
+
+    <!-- Controlli inferiori: Slider manuale di rifinitura + Conferma e Salva in Foto 4 -->
+    <div class="bg-slate-900 text-white px-4 py-3.5 space-y-3 border-t border-white/15 safe-bottom-pad z-10">
+      <div class="flex items-center gap-3">
+        <span class="text-[11px] font-semibold text-slate-300 shrink-0">Regola linea:</span>
+        <input type="range" id="inclManualSlider" min="-45" max="45" step="1" value="0" oninput="onManualSliderChange(this.value)" class="flex-1 accent-red-500" />
+        <button type="button" onclick="toggleSensorLock()" id="btnLockSensor" class="text-[11px] bg-white/15 px-2.5 py-1 rounded-lg font-medium shrink-0">
+          Sensore: Auto
+        </button>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="captureInclinationAndSave()" class="flex-1 bg-[#2d6a4f] hover:bg-[#40916c] text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl shadow-lg flex items-center justify-center gap-2">
+          <i data-lucide="check-circle" class="w-4 h-4 text-[#b7e4c7]"></i>
+          <span>Conferma e Riporta in Scheda + Foto 4</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL API KEY GEMINI -->
+  <div id="apiKeyModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#1b4332] flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-5 h-5 text-[#2d6a4f]"></i>
+          Configurazione Chiave Gemini API
+        </h3>
+        <button onclick="closeApiKeyModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Inserisci la tua chiave API di <strong>Google AI Studio</strong> (inizia con <code>AIzaSy...</code>) per abilitare la revisione tecnica automatizzata dei campi <em>Osservazioni Chioma, Fusto e Colletto/Zona Rw</em>.
+      </p>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Gemini API Key</label>
+        <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f]" />
+      </div>
+      <div id="apiTestResult" class="hidden text-xs p-2.5 rounded-lg"></div>
+      <div class="flex flex-wrap justify-between gap-2 pt-2">
+        <button type="button" onclick="testGeminiConnection()" id="btnTestGemini" class="px-3 py-2 text-xs font-semibold bg-[#e8f3ee] hover:bg-[#d1e7dd] text-[#1b4332] rounded-lg border border-[#b7e4c7]">
+          Testa Connessione
+        </button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Annulla</button>
+          <button type="button" onclick="saveApiKey()" class="px-4 py-2 text-xs font-semibold bg-[#1b4332] hover:bg-[#2d6a4f] text-white rounded-lg">Salva Chiave</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 left-5 sm:left-auto bg-[#1b4332] text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg transform translate-y-24 opacity-0 transition-all duration-300 z-50 flex items-center gap-2 max-w-md">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#b7e4c7] shrink-0"></i>
+    <span id="toastMsg">Operazione completata</span>
+  </div>
+
+  <script>
+    // ==========================================
+    // TEMPLATE WORD ORIGINALE INCORPORATO (VTA_template_v2.docx)
+    // ==========================================
+    const BUILTIN_VTA_TEMPLATE_B64 = "data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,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";
+
+    // ==========================================
+    // STATE & INITIALIZATION
+    // ==========================================
+    let trees = JSON.parse(localStorage.getItem('vta_trees_v2') || '[]');
+    let currentPhotos = { 1: '', 2: '', 3: '', 4: '' };
+    let map = null;
+    let markersLayer = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      document.getElementById('data').valueAsDate = new Date();
+      updateApiKeyBadge();
+      updateTemplateBadge();
+      renderArchive();
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 4200);
+    }
+
+    function switchTab(tab) {
+      ['scheda', 'archivio', 'mappa'].forEach(t => {
+        document.getElementById('view-' + t).classList.add('hidden');
+        document.getElementById('tab-btn-' + t).classList.remove('tab-active');
+      });
+      document.getElementById('view-' + tab).classList.remove('hidden');
+      document.getElementById('tab-btn-' + tab).classList.add('tab-active');
+
+      if (tab === 'mappa') {
+        initOrUpdateMap();
+      }
+    }
+
+    // ==========================================
+    // PUNTO 2: COPIA INTESTAZIONE & INCREMENTO SEQUENZIALE ALBERO N°
+    // ==========================================
+    function incrementTreeNumberString(val) {
+      const s = String(val || '').trim();
+      if (!s) return '001';
+      const match = s.match(/^(.*?)(\d+)([^\d]*)$/);
+      if (match) {
+        const prefix = match[1];
+        const numStr = match[2];
+        const suffix = match[3];
+        const nextNum = (parseInt(numStr, 10) + 1).toString().padStart(numStr.length, '0');
+        return `${prefix}${nextNum}${suffix}`;
+      }
+      return s + '-2';
+    }
+
+    function duplicateHeaderNextTree() {
+      const currentAlbero = document.getElementById('albero_n').value;
+      const committente = document.getElementById('committente').value;
+      const operatore = document.getElementById('operatore').value;
+      const ubicazione = document.getElementById('ubicazione').value;
+      const citta = document.getElementById('citta').value;
+      const dataRil = document.getElementById('data').value;
+
+      const nextAlbero = incrementTreeNumberString(currentAlbero);
+
+      document.getElementById('vtaForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('albero_n').value = nextAlbero;
+      document.getElementById('data').value = dataRil || new Date().toISOString().slice(0, 10);
+      document.getElementById('committente').value = committente;
+      document.getElementById('operatore').value = operatore;
+      document.getElementById('ubicazione').value = ubicazione;
+      document.getElementById('citta').value = citta;
+
+      currentPhotos = { 1: '', 2: '', 3: '', 4: '' };
+      [1, 2, 3, 4].forEach(s => renderPhotoPreview(s, ''));
+      updateRivedibilitaStyle();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`Nuova scheda Albero N° ${nextAlbero} pronta con dati copiati!`);
+    }
+
+    // ==========================================
+    // PUNTO 4: STILE RIVEDIBILITÀ (ABBATTIMENTO)
+    // ==========================================
+    function updateRivedibilitaStyle() {
+      const sel = document.getElementById('rivedibilita');
+      if (sel.value === 'ABBATTIMENTO') {
+        sel.classList.add('abbattimento-selected');
+      } else {
+        sel.classList.remove('abbattimento-selected');
+      }
+    }
+
+    // ==========================================
+    // PUNTO 3: INCLINOMETRO CAMERA + LIVELLA + PUNTI CARDINALI + FOTO 4
+    // ==========================================
+    let inclStream = null;
+    let inclAngleDeg = 0;
+    let inclHeadingDeg = 0;
+    let inclSensorLocked = false;
+
+    function headingToCardinal(deg) {
+      const dirs = [
+        'Nord', 'Nord-Est', 'Est', 'Sud-Est',
+        'Sud', 'Sud-Ovest', 'Ovest', 'Nord-Ovest'
+      ];
+      const idx = Math.round(((deg % 360) + 360) % 360 / 45) % 8;
+      return dirs[idx];
+    }
+
+    function updateInclinometerUI() {
+      const absDeg = Math.abs(Math.round(inclAngleDeg));
+      const cardinal = headingToCardinal(inclHeadingDeg);
+      const roundedHeading = Math.round(((inclHeadingDeg % 360) + 360) % 360);
+
+      document.getElementById('inclMobileLine').style.transform = `rotate(${inclAngleDeg}deg)`;
+      document.getElementById('inclManualSlider').value = Math.round(inclAngleDeg);
+      document.getElementById('inclReadoutDeg').textContent = `${absDeg}°`;
+      document.getElementById('inclReadoutDir').textContent = `Direzione: ${cardinal} (${roundedHeading}°)`;
+    }
+
+    function handleDeviceOrientation(event) {
+      if (typeof event.webkitCompassHeading === 'number' && !isNaN(event.webkitCompassHeading)) {
+        inclHeadingDeg = event.webkitCompassHeading;
+      } else if (typeof event.alpha === 'number' && !isNaN(event.alpha)) {
+        inclHeadingDeg = 360 - event.alpha;
+      }
+
+      if (!inclSensorLocked && typeof event.gamma === 'number' && !isNaN(event.gamma)) {
+        let clamped = Math.max(-45, Math.min(45, event.gamma));
+        inclAngleDeg = clamped;
+      }
+      updateInclinometerUI();
+    }
+
+    async function requestIosMotionPermission() {
+      try {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          const response = await DeviceOrientationEvent.requestPermission();
+          if (response === 'granted') {
+            window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+            document.getElementById('btnEnableSensors').textContent = 'Sensori Attivi ✓';
+            document.getElementById('btnEnableSensors').classList.replace('bg-amber-500', 'bg-emerald-500');
+            showToast('Sensori inclinazione e bussola attivati!');
+          } else {
+            showToast('Permesso sensori negato: usa lo slider manuale in basso.');
+          }
+        } else {
+          window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+          document.getElementById('btnEnableSensors').textContent = 'Sensori Attivi ✓';
+          showToast('Sensori attivati');
+        }
+      } catch (err) {
+        console.warn('Errore permessi sensori:', err);
+        showToast('Usa lo slider in basso per allineare la linea rossa al fusto.');
+      }
+    }
+
+    function onManualSliderChange(val) {
+      inclSensorLocked = true;
+      document.getElementById('btnLockSensor').textContent = 'Sensore: Manuale';
+      inclAngleDeg = parseFloat(val) || 0;
+      updateInclinometerUI();
+    }
+
+    function toggleSensorLock() {
+      inclSensorLocked = !inclSensorLocked;
+      document.getElementById('btnLockSensor').textContent = inclSensorLocked ? 'Sensore: Manuale' : 'Sensore: Auto';
+    }
+
+    async function openInclinometerModal() {
+      const modal = document.getElementById('inclinometerModal');
+      modal.classList.remove('hidden');
+      inclSensorLocked = false;
+      document.getElementById('btnLockSensor').textContent = 'Sensore: Auto';
+
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+        window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+        document.getElementById('btnEnableSensors').classList.add('hidden');
+      } else {
+        document.getElementById('btnEnableSensors').classList.remove('hidden');
+      }
+
+      try {
+        inclStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        const video = document.getElementById('inclCameraVideo');
+        video.srcObject = inclStream;
+      } catch (err) {
+        console.error('Errore fotocamera inclinometro:', err);
+        showToast('Impossibile aprire la fotocamera (verifica HTTPS o permessi Safari)');
+      }
+      lucide.createIcons();
+    }
+
+    function closeInclinometerModal() {
+      document.getElementById('inclinometerModal').classList.add('hidden');
+      window.removeEventListener('deviceorientation', handleDeviceOrientation, true);
+      if (inclStream) {
+        inclStream.getTracks().forEach(t => t.stop());
+        inclStream = null;
+      }
+    }
+
+    function captureInclinationAndSave() {
+      const video = document.getElementById('inclCameraVideo');
+      const absDeg = Math.abs(Math.round(inclAngleDeg));
+      const cardinal = headingToCardinal(inclHeadingDeg);
+      const roundedHeading = Math.round(((inclHeadingDeg % 360) + 360) % 360);
+
+      const textResult = absDeg === 0
+        ? `Verticale (0°)`
+        : `${absDeg}° verso ${cardinal} (${roundedHeading}°)`;
+
+      document.getElementById('inclinazione').value = textResult;
+
+      const canvas = document.createElement('canvas');
+      const w = video.videoWidth || 720;
+      const h = video.videoHeight || 960;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      if (video.readyState >= 2) {
+        ctx.drawImage(video, 0, 0, w, h);
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      const cx = w / 2;
+      const cy = h / 2;
+
+      // Linea fissa verticale (verde)
+      ctx.save();
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = Math.max(4, w * 0.006);
+      ctx.setLineDash([12, 8]);
+      ctx.beginPath();
+      ctx.moveTo(cx, 0);
+      ctx.lineTo(cx, h);
+      ctx.stroke();
+      ctx.restore();
+
+      // Linea mobile inclinazione (rossa)
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((inclAngleDeg * Math.PI) / 180);
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = Math.max(5, w * 0.008);
+      ctx.beginPath();
+      ctx.moveTo(0, -h * 0.42);
+      ctx.lineTo(0, h * 0.42);
+      ctx.stroke();
+      ctx.restore();
+
+      // Cartiglio sovraimpresso in basso
+      const bannerH = Math.max(64, h * 0.09);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+      ctx.fillRect(0, h - bannerH, w, bannerH);
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = `bold ${Math.max(22, Math.round(w * 0.036))}px Inter, sans-serif`;
+      ctx.fillText(`INCLINAZIONE: ${textResult}`, 24, h - bannerH / 2 + 8);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      currentPhotos[4] = dataUrl;
+      renderPhotoPreview(4, dataUrl);
+
+      closeInclinometerModal();
+      showToast(`Rilevata inclinazione: ${textResult} (salvata in Foto 4)`);
+    }
+
+    // ==========================================
+    // GESTIONE TEMPLATE WORD (.DOCX) ORIGINALE
+    // ==========================================
+    function handleTemplateUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const base64 = e.target.result;
+        try {
+          localStorage.setItem('vta_custom_docx_template_b64', base64);
+          localStorage.setItem('vta_custom_docx_template_name', file.name);
+          updateTemplateBadge();
+          showToast(`Nuovo template "${file.name}" caricato!`);
+        } catch (err) {
+          showToast('File troppo grande per la memoria locale del browser');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateTemplateBadge() {
+      const customTpl = localStorage.getItem('vta_custom_docx_template_b64');
+      const statusEl = document.getElementById('templateStatusText');
+      if (statusEl) {
+        statusEl.textContent = customTpl ? 'Template Personalizzato ✓' : 'Template VTA ✓';
+      }
+    }
+
+    function escapeXml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;')
+        .replace(/?
+/g, '</w:t><w:br/><w:t xml:space="preserve">');
+    }
+
+    function base64ToUint8Array(base64) {
+      const parts = base64.split(',');
+      const raw = window.atob(parts[1]);
+      const rawLength = raw.length;
+      const uInt8Array = new Uint8Array(rawLength);
+      for (let i = 0; i < rawLength; ++i) {
+        uInt8Array[i] = raw.charCodeAt(i);
+      }
+      return uInt8Array;
+    }
+
+    function buildWordDrawingXml(rId, widthPx, heightPx, imgIndex) {
+      const cx = Math.round(widthPx * 9525);
+      const cy = Math.round(heightPx * 9525);
+      return `<w:drawing>
+        <wp:inline distT="0" distB="0" distL="0" distR="0" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">
+          <wp:extent cx="${cx}" cy="${cy}"/>
+          <wp:effectExtent l="0" t="0" r="0" b="0"/>
+          <wp:docPr id="${100 + imgIndex}" name="Foto_${imgIndex}"/>
+          <wp:cNvGraphicFramePr>
+            <a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/>
+          </wp:cNvGraphicFramePr>
+          <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+            <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+              <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                <pic:nvPicPr>
+                  <pic:cNvPr id="${100 + imgIndex}" name="Foto_${imgIndex}.jpg"/>
+                  <pic:cNvPicPr/>
+                </pic:nvPicPr>
+                <pic:blipFill>
+                  <a:blip r:embed="${rId}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/>
+                  <a:stretch><a:fillRect/></a:stretch>
+                </pic:blipFill>
+                <pic:spPr>
+                  <a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>
+                  <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+                </pic:spPr>
+              </pic:pic>
+            </a:graphicData>
+          </a:graphic>
+        </wp:inline>
+      </w:drawing>`;
+    }
+
+    function getImageDimensions(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve({ w: img.width || 800, h: img.height || 600 });
+        img.onerror = () => resolve({ w: 800, h: 600 });
+        img.src = dataUrl;
+      });
+    }
+
+    async function fillCustomTemplateForTrees(treeList) {
+      const tplBase64 = localStorage.getItem('vta_custom_docx_template_b64') || BUILTIN_VTA_TEMPLATE_B64;
+      const tplBytes = base64ToUint8Array(tplBase64);
+      const baseZip = await JSZip.loadAsync(tplBytes);
+      const baseDocXml = await baseZip.file('word/document.xml').async('string');
+      let relsXml = await baseZip.file('word/_rels/document.xml.rels').async('string');
+      let contentTypesXml = await baseZip.file('[Content_Types].xml').async('string');
+
+      if (!contentTypesXml.includes('Extension="jpeg"')) {
+        contentTypesXml = contentTypesXml.replace(
+          '</Types>',
+          '<Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="jpg" ContentType="image/jpeg"/></Types>'
+        );
+      }
+
+      const bodyStart = baseDocXml.indexOf('<w:body>') + 8;
+      const bodyEnd = baseDocXml.lastIndexOf('</w:body>');
+      const fullBody = baseDocXml.slice(bodyStart, bodyEnd);
+      const sectPrIdx = fullBody.lastIndexOf('<w:sectPr');
+      const templateBodyContent = sectPrIdx !== -1 ? fullBody.slice(0, sectPrIdx) : fullBody;
+      const sectPrXml = sectPrIdx !== -1 ? fullBody.slice(sectPrIdx) : '';
+
+      let combinedBodies = '';
+      let imgCounter = 1;
+
+      for (let tIdx = 0; tIdx < treeList.length; tIdx++) {
+        const t = treeList[tIdx];
+        let bodyChunk = templateBodyContent;
+
+        const rivedibilitaText = t.rivedibilita
+          ? (t.rivedibilita === 'ABBATTIMENTO' ? 'ABBATTIMENTO' : `Rivedibilità: ${t.rivedibilita}`)
+          : '-';
+
+        const textMap = {
+          '{{albero_n}}': t.albero_n || '-',
+          '{{data}}': t.data || '-',
+          '{{committente}}': t.committente || '-',
+          '{{operatore}}': t.operatore || '-',
+          '{{specie}}': t.specie || '-',
+          '{{ubicazione}}': t.ubicazione || '-',
+          '{{citta}}': t.citta || '-',
+          '{{gps}}': t.gps || '-',
+          '{{h_albero}}': t.h_albero || '-',
+          '{{h_tronco}}': t.h_tronco || '-',
+          '{{circ_fusto}}': t.circ_fusto || '-',
+          '{{diam_chioma}}': t.diam_chioma || '-',
+          '{{biforcazione}}': t.biforcazione || '-',
+          '{{inclinazione}}': t.inclinazione || '-',
+          '{{stadio}}': t.stadio || '-',
+          '{{forza}}': t.forza || '-',
+          '{{osservazioni chioma}}': t.obs_chioma || 'Nessuna anomalia rilevata.',
+          '{{osservazioni fusto}}': t.obs_fusto || 'Nessuna anomalia rilevata.',
+          '{{osservazioni colletto/zona Rw}}': t.obs_colletto || 'Nessuna anomalia rilevata.',
+          '{{interventi proposti}}': t.interventi || 'Nessun intervento urgente richiesto.',
+          '{{cpc}}': t.cpc ? `Classe ${t.cpc}` : '-',
+          '{{rivedibilita}}': rivedibilitaText
+        };
+
+        for (const [placeholder, val] of Object.entries(textMap)) {
+          bodyChunk = bodyChunk.split(placeholder).join(escapeXml(val));
+        }
+
+        const photoSlots = [
+          { tag: '{{foto_gen}}', dataUrl: t.foto1, maxW: 195, maxH: 145 },
+          { tag: '{{foto_part1}}', dataUrl: t.foto2, maxW: 175, maxH: 145 },
+          { tag: '{{foto_part2}}', dataUrl: t.foto3, maxW: 175, maxH: 145 },
+          { tag: '{{foto_gen_big}}', dataUrl: t.foto1, maxW: 285, maxH: 220 },
+          { tag: '{{foto_part1_big}}', dataUrl: t.foto2, maxW: 285, maxH: 220 },
+          { tag: '{{foto_part2_big}}', dataUrl: t.foto3, maxW: 285, maxH: 220 },
+          { tag: '{{foto_inclinazione}}', dataUrl: t.foto4, maxW: 285, maxH: 220 }
+        ];
+
+        for (const slot of photoSlots) {
+          if (slot.dataUrl && slot.dataUrl.startsWith('data:image')) {
+            const dims = await getImageDimensions(slot.dataUrl);
+            const ratio = Math.min(slot.maxW / dims.w, slot.maxH / dims.h);
+            const finalW = Math.round(dims.w * ratio);
+            const finalH = Math.round(dims.h * ratio);
+
+            const mediaFileName = `vta_photo_${imgCounter}.jpg`;
+            const rId = `rIdVtaImg${imgCounter}`;
+            baseZip.file(`word/media/${mediaFileName}`, base64ToUint8Array(slot.dataUrl));
+
+            relsXml = relsXml.replace(
+              '</Relationships>',
+              `<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${mediaFileName}"/></Relationships>`
+            );
+
+            const drawingXml = buildWordDrawingXml(rId, finalW, finalH, imgCounter);
+            bodyChunk = bodyChunk.split(`<w:t>${slot.tag}</w:t>`).join(drawingXml);
+            bodyChunk = bodyChunk.split(slot.tag).join('');
+            imgCounter++;
+          } else {
+            bodyChunk = bodyChunk.split(slot.tag).join('Nessuna foto allegata');
+          }
+        }
+
+        if (tIdx > 0) {
+          combinedBodies += `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
+        }
+        combinedBodies += bodyChunk;
+      }
+
+      const finalDocXml =
+        baseDocXml.slice(0, bodyStart) +
+        combinedBodies +
+        sectPrXml +
+        baseDocXml.slice(bodyEnd);
+
+      baseZip.file('word/document.xml', finalDocXml);
+      baseZip.file('word/_rels/document.xml.rels', relsXml);
+      baseZip.file('[Content_Types].xml', contentTypesXml);
+
+      return await baseZip.generateAsync({
+        type: 'blob',
+        mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      });
+    }
+
+    async function exportCurrentSchedaDocx() {
+      const record = getFormData();
+      const blob = await fillCustomTemplateForTrees([record]);
+      if (!blob) return;
+      saveAs(blob, `Scheda_VTA_Albero_${record.albero_n || 'ND'}.docx`);
+      showToast('Scheda Word esportata sul template originale!');
+    }
+
+    async function exportSingleTreeDocx(id) {
+      const t = trees.find(item => item.id === id);
+      if (!t) return;
+      const blob = await fillCustomTemplateForTrees([t]);
+      if (!blob) return;
+      saveAs(blob, `Scheda_VTA_Albero_${t.albero_n || 'ND'}.docx`);
+      showToast(`Scheda Albero N° ${t.albero_n} esportata!`);
+    }
+
+    async function exportAllArchiveDocx() {
+      if (trees.length === 0) {
+        showToast('Nessun albero in archivio da esportare');
+        return;
+      }
+      const blob = await fillCustomTemplateForTrees(trees);
+      if (!blob) return;
+      saveAs(blob, `Censimento_VTA_Completo_${new Date().toISOString().slice(0, 10)}.docx`);
+      showToast(`Esportate ${trees.length} schede sul template originale!`);
+    }
+
+    // ==========================================
+    // PUNTO 6: EXPORT SCHEDA VTA IN PDF (A4 PROFESSIONALE)
+    // ==========================================
+    async function generateVtaPdfForTrees(treeList, filename) {
+      showToast('Generazione PDF Scheda VTA in corso...');
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+      for (let i = 0; i < treeList.length; i++) {
+        const t = treeList[i];
+        if (i > 0) pdf.addPage();
+
+        // Intestazione Studio Professionale
+        pdf.setFillColor(27, 67, 50);
+        pdf.rect(10, 10, 190, 20, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(13);
+        pdf.text('SCHEDA DI VALUTAZIONE STABILITÀ ARBOREO-STRUTTURALE (V.T.A.)', 105, 18, { align: 'center' });
+        pdf.setFontSize(8.5);
+        pdf.setFont('helvetica', 'normal');
+        pdf.text('Dott. Per. Agr. Fabio Bettini · Via Andrea Alciato n.11 - 00167 Roma', 105, 25, { align: 'center' });
+
+        let y = 35;
+
+        // Sezione 1: Identificazione
+        pdf.setFillColor(232, 243, 238);
+        pdf.rect(10, y, 190, 7, 'F');
+        pdf.setTextColor(27, 67, 50);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(9.5);
+        pdf.text('1. IDENTIFICATIVO ESEMPLARE ANALIZZATO', 13, y + 5);
+        y += 11;
+
+        pdf.setTextColor(30, 41, 59);
+        pdf.setFontSize(9);
+        const drawField = (label, val, x, yy) => {
+          pdf.setFont('helvetica', 'bold');
+          pdf.text(label, x, yy);
+          pdf.setFont('helvetica', 'normal');
+          pdf.text(String(val || '-'), x + pdf.getTextWidth(label) + 1.5, yy);
+        };
+
+        drawField('Albero N°:', t.albero_n, 13, y);
+        drawField('Data:', t.data, 60, y);
+        drawField('Committente:', t.committente, 105, y);
+        y += 6;
+        drawField('Specie:', t.specie, 13, y);
+        drawField('Operatore:', t.operatore, 105, y);
+        y += 6;
+        drawField('Ubicazione:', t.ubicazione, 13, y);
+        drawField('Città:', t.citta, 105, y);
+        y += 6;
+        drawField('Coordinate GPS:', t.gps, 13, y);
+        y += 8;
+
+        // Sezione 2: Dati Dendrometrici
+        pdf.setFillColor(232, 243, 238);
+        pdf.rect(10, y, 190, 7, 'F');
+        pdf.setTextColor(27, 67, 50);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text('2. DATI DENDROMETRICI E STRUTTURALI', 13, y + 5);
+        y += 11;
+
+        pdf.setTextColor(30, 41, 59);
+        drawField('Altezza albero (m):', t.h_albero, 13, y);
+        drawField('Altezza tronco libero (m):', t.h_tronco, 75, y);
+        drawField('Circonferenza fusto (cm):', t.circ_fusto, 140, y);
+        y += 6;
+        drawField('Diametro chioma (m):', t.diam_chioma, 13, y);
+        drawField('Biforcazione:', t.biforcazione, 75, y);
+        drawField('Stadio:', t.stadio, 140, y);
+        y += 6;
+        drawField('Inclinazione:', t.inclinazione, 13, y);
+        drawField('Forza:', t.forza, 140, y);
+        y += 8;
+
+        // Sezione 3: Esame Visivo
+        pdf.setFillColor(232, 243, 238);
+        pdf.rect(10, y, 190, 7, 'F');
+        pdf.setTextColor(27, 67, 50);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text('3. RILIEVO MEDIANTE ANALISI VISIVA', 13, y + 5);
+        y += 11;
+
+        const addWrappedBlock = (title, text) => {
+          pdf.setFont('helvetica', 'bold');
+          pdf.setTextColor(27, 67, 50);
+          pdf.text(title, 13, y);
+          y += 4.5;
+          pdf.setFont('helvetica', 'normal');
+          pdf.setTextColor(30, 41, 59);
+          const lines = pdf.splitTextToSize(String(text || 'Nessuna anomalia rilevata.'), 184);
+          pdf.text(lines, 13, y);
+          y += lines.length * 4.2 + 3;
+        };
+
+        addWrappedBlock('Osservazioni Chioma:', t.obs_chioma);
+        addWrappedBlock('Osservazioni Fusto:', t.obs_fusto);
+        addWrappedBlock('Osservazioni Colletto / Zona Rw:', t.obs_colletto);
+
+        // Sezione 4: Classe C.P.C., Rivedibilità e Interventi
+        pdf.setFillColor(232, 243, 238);
+        pdf.rect(10, y, 190, 7, 'F');
+        pdf.setTextColor(27, 67, 50);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text('4. CLASSE C.P.C. PROPOSTA E INTERVENTI', 13, y + 5);
+        y += 11;
+
+        pdf.setTextColor(30, 41, 59);
+        drawField('Classe C.P.C. Proposta:', t.cpc ? `Classe ${t.cpc}` : '-', 13, y);
+        if (t.rivedibilita === 'ABBATTIMENTO') {
+          pdf.setTextColor(185, 28, 28);
+          pdf.setFont('helvetica', 'bold');
+          pdf.text('Rivedibilità: ABBATTIMENTO', 105, y);
+          pdf.setTextColor(30, 41, 59);
+        } else {
+          drawField('Rivedibilità:', t.rivedibilita, 105, y);
+        }
+        y += 6;
+        addWrappedBlock('Interventi Proposti:', t.interventi || 'Nessun intervento urgente richiesto.');
+
+        // Pagina 2 per ciascun albero: Documentazione Fotografica (4 Slot)
+        pdf.addPage();
+        pdf.setFillColor(27, 67, 50);
+        pdf.rect(10, 10, 190, 14, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(11);
+        pdf.text(`DOCUMENTAZIONE FOTOGRAFICA — ALBERO N° ${t.albero_n || '-'} (${t.specie || '-'})`, 105, 19, { align: 'center' });
+
+        const slots = [
+          { title: 'FOTO 1 - Vista Generale', img: t.foto1, x: 12, y: 30 },
+          { title: 'FOTO 2 - Particolari 1', img: t.foto2, x: 107, y: 30 },
+          { title: 'FOTO 3 - Particolari 2', img: t.foto3, x: 12, y: 155 },
+          { title: 'FOTO 4 - Inclinazione / Dettaglio', img: t.foto4, x: 107, y: 155 }
+        ];
+
+        for (const s of slots) {
+          pdf.setDrawColor(203, 213, 225);
+          pdf.rect(s.x, s.y, 91, 115);
+          pdf.setFillColor(241, 245, 249);
+          pdf.rect(s.x, s.y, 91, 8, 'F');
+          pdf.setTextColor(27, 67, 50);
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(8.5);
+          pdf.text(s.title, s.x + 3, s.y + 5.5);
+
+          if (s.img && s.img.startsWith('data:image')) {
+            try {
+              const dims = await getImageDimensions(s.img);
+              const boxW = 87;
+              const boxH = 102;
+              const ratio = Math.min(boxW / dims.w, boxH / dims.h);
+              const fw = dims.w * ratio;
+              const fh = dims.h * ratio;
+              const ox = s.x + 2 + (boxW - fw) / 2;
+              const oy = s.y + 10 + (boxH - fh) / 2;
+              pdf.addImage(s.img, 'JPEG', ox, oy, fw, fh);
+            } catch (e) {
+              pdf.setTextColor(148, 163, 184);
+              pdf.text('Errore immagine', s.x + 30, s.y + 60);
+            }
+          } else {
+            pdf.setTextColor(148, 163, 184);
+            pdf.setFont('helvetica', 'normal');
+            pdf.text('Nessuna foto allegata', s.x + 28, s.y + 60);
+          }
+        }
+      }
+
+      pdf.save(filename);
+      showToast('File PDF VTA esportato con successo!');
+    }
+
+    async function exportCurrentSchedaPDF() {
+      const record = getFormData();
+      await generateVtaPdfForTrees([record], `Scheda_VTA_Albero_${record.albero_n || 'ND'}.pdf`);
+    }
+
+    async function exportSingleTreePDF(id) {
+      const t = trees.find(item => item.id === id);
+      if (!t) return;
+      await generateVtaPdfForTrees([t], `Scheda_VTA_Albero_${t.albero_n || 'ND'}.pdf`);
+    }
+
+    async function exportAllArchivePDF() {
+      if (trees.length === 0) {
+        showToast('Nessun albero in archivio da esportare');
+        return;
+      }
+      await generateVtaPdfForTrees(trees, `Censimento_VTA_Completo_${new Date().toISOString().slice(0, 10)}.pdf`);
+    }
+
+    // ==========================================
+    // GEMINI API KEY & REFINEMENT
+    // ==========================================
+    function openApiKeyModal() {
+      document.getElementById('geminiApiKeyInput').value = localStorage.getItem('gemini_vta_api_key') || '';
+      document.getElementById('apiTestResult').classList.add('hidden');
+      document.getElementById('apiKeyModal').classList.remove('hidden');
+    }
+
+    function closeApiKeyModal() {
+      document.getElementById('apiKeyModal').classList.add('hidden');
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('geminiApiKeyInput').value.trim();
+      localStorage.setItem('gemini_vta_api_key', val);
+      updateApiKeyBadge();
+      closeApiKeyModal();
+      showToast('Chiave API Gemini salvata');
+    }
+
+    function updateApiKeyBadge() {
+      const key = localStorage.getItem('gemini_vta_api_key');
+      const el = document.getElementById('apiKeyStatusText');
+      if (el) el.textContent = key ? 'Gemini ✓' : 'Gemini API';
+    }
+
+    async function callGeminiApi(apiKey, promptText) {
+      const models = ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+      let lastError = 'Errore sconosciuto';
+
+      for (const model of models) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }]
+          })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text;
+        } else {
+          const errData = await res.json().catch(() => ({}));
+          lastError = errData?.error?.message || `HTTP ${res.status} (${model})`;
+        }
+      }
+      throw new Error(lastError);
+    }
+
+    async function testGeminiConnection() {
+      const keyInput = document.getElementById('geminiApiKeyInput').value.trim();
+      const resBox = document.getElementById('apiTestResult');
+      const btn = document.getElementById('btnTestGemini');
+
+      if (!keyInput) {
+        resBox.className = 'text-xs p-2.5 rounded-lg bg-red-50 text-red-700 border border-red-200';
+        resBox.textContent = 'Inserisci prima una chiave API.';
+        resBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Test in corso...';
+      try {
+        await callGeminiApi(keyInput, 'Rispondi solo con: OK');
+        resBox.className = 'text-xs p-2.5 rounded-lg bg-green-50 text-green-800 border border-green-200';
+        resBox.textContent = '✓ Connessione riuscita! La chiave Gemini funziona correttamente.';
+        resBox.classList.remove('hidden');
+      } catch (err) {
+        resBox.className = 'text-xs p-2.5 rounded-lg bg-red-50 text-red-700 border border-red-200';
+        resBox.textContent = `✕ Errore: ${err.message}`;
+        resBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Testa Connessione';
+      }
+    }
+
+    async function refineObservationsWithGemini() {
+      const apiKey = localStorage.getItem('gemini_vta_api_key');
+      if (!apiKey) {
+        openApiKeyModal();
+        showToast('Inserisci prima la tua chiave API Gemini');
+        return;
+      }
+
+      const chioma = document.getElementById('obs_chioma').value.trim();
+      const fusto = document.getElementById('obs_fusto').value.trim();
+      const colletto = document.getElementById('obs_colletto').value.trim();
+
+      if (!chioma && !fusto && !colletto) {
+        showToast('Compila almeno uno dei tre campi osservazioni prima di correggere');
+        return;
+      }
+
+      const btn = document.getElementById('btnGeminiRefine');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Elaborazione...</span>';
+
+      const prompt = `Sei un dottore agronomo/forestale esperto in arboricoltura e metodologia VTA (Visual Tree Assessment).
+Riscrivi e perfeziona in linguaggio tecnico-agronomico rigoroso, chiaro e conciso esclusivamente questi tre campi di osservazione visiva, mantenendo fedelmente i dati rilevati in campo senza inventare difetti non menzionati:
+
+1. Osservazioni Chioma: "${chioma || 'Nessuna anomalia rilevata.'}"
+2. Osservazioni Fusto: "${fusto || 'Nessuna anomalia rilevata.'}"
+3. Osservazioni Colletto/Zona Rw: "${colletto || 'Nessuna anomalia rilevata.'}"
+
+Rispondi ESCLUSIVAMENTE con un oggetto JSON valido con le tre chiavi esatte: "chioma", "fusto", "colletto". Nessun testo prima o dopo il JSON.`;
+
+      try {
+        const rawText = await callGeminiApi(apiKey, prompt);
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('Risposta non in formato JSON');
+        const parsed = JSON.parse(jsonMatch[0]);
+
+        if (parsed.chioma) document.getElementById('obs_chioma').value = parsed.chioma;
+        if (parsed.fusto) document.getElementById('obs_fusto').value = parsed.fusto;
+        if (parsed.colletto) document.getElementById('obs_colletto').value = parsed.colletto;
+
+        showToast('Osservazioni revisionate con successo da Gemini!');
+      } catch (err) {
+        console.error('Errore Gemini:', err);
+        showToast(`Errore Gemini: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    // ==========================================
+    // GPS & PHOTOS
+    // ==========================================
+    function getGPS() {
+      if (!navigator.geolocation) {
+        showToast('Geolocalizzazione non supportata dal browser');
+        return;
+      }
+      showToast('Acquisizione coordinate GPS in corso...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lon = pos.coords.longitude.toFixed(6);
+          document.getElementById('gps').value = `${lat}, ${lon}`;
+          showToast('Coordinate GPS acquisite!');
+        },
+        () => showToast('Impossibile acquisire la posizione GPS')
+      );
+    }
+
+    function handlePhotoUpload(event, slot) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 900;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          currentPhotos[slot] = dataUrl;
+          renderPhotoPreview(slot, dataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderPhotoPreview(slot, dataUrl) {
+      const box = document.getElementById('preview-foto' + slot);
+      if (dataUrl) {
+        box.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover" />`;
+      } else {
+        box.innerHTML = `<span class="text-xs text-slate-400">Nessuna foto</span>`;
+      }
+    }
+
+    function clearPhoto(slot) {
+      currentPhotos[slot] = '';
+      renderPhotoPreview(slot, '');
+    }
+
+    // ==========================================
+    // CRUD OPERATIONS (LOCALSTORAGE)
+    // ==========================================
+    function getFormData() {
+      return {
+        id: document.getElementById('editId').value || Date.now().toString(),
+        albero_n: document.getElementById('albero_n').value.trim(),
+        data: document.getElementById('data').value,
+        committente: document.getElementById('committente').value.trim(),
+        operatore: document.getElementById('operatore').value.trim(),
+        specie: document.getElementById('specie').value.trim(),
+        ubicazione: document.getElementById('ubicazione').value.trim(),
+        citta: document.getElementById('citta').value.trim(),
+        gps: document.getElementById('gps').value.trim(),
+        h_albero: document.getElementById('h_albero').value.trim(),
+        h_tronco: document.getElementById('h_tronco').value.trim(),
+        circ_fusto: document.getElementById('circ_fusto').value.trim(),
+        diam_chioma: document.getElementById('diam_chioma').value.trim(),
+        biforcazione: document.getElementById('biforcazione').value.trim(),
+        inclinazione: document.getElementById('inclinazione').value.trim(),
+        stadio: document.getElementById('stadio').value,
+        forza: document.getElementById('forza').value,
+        obs_chioma: document.getElementById('obs_chioma').value.trim(),
+        obs_fusto: document.getElementById('obs_fusto').value.trim(),
+        obs_colletto: document.getElementById('obs_colletto').value.trim(),
+        cpc: document.getElementById('cpc').value,
+        rivedibilita: document.getElementById('rivedibilita').value,
+        interventi: document.getElementById('interventi').value.trim(),
+        foto1: currentPhotos[1],
+        foto2: currentPhotos[2],
+        foto3: currentPhotos[3],
+        foto4: currentPhotos[4]
+      };
+    }
+
+    function saveTree(e) {
+      e.preventDefault();
+      const record = getFormData();
+      const idx = trees.findIndex(t => t.id === record.id);
+      if (idx >= 0) {
+        trees[idx] = record;
+        showToast(`Scheda Albero N° ${record.albero_n} aggiornata`);
+      } else {
+        trees.push(record);
+        showToast(`Scheda Albero N° ${record.albero_n} salvata in archivio`);
+      }
+      localStorage.setItem('vta_trees_v2', JSON.stringify(trees));
+      renderArchive();
+    }
+
+    function resetForm() {
+      document.getElementById('vtaForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('data').valueAsDate = new Date();
+      currentPhotos = { 1: '', 2: '', 3: '', 4: '' };
+      [1, 2, 3, 4].forEach(s => renderPhotoPreview(s, ''));
+      updateRivedibilitaStyle();
+      switchTab('scheda');
+      showToast('Nuova scheda VTA pronta');
+    }
+
+    function editTree(id) {
+      const t = trees.find(item => item.id === id);
+      if (!t) return;
+      document.getElementById('editId').value = t.id;
+      document.getElementById('albero_n').value = t.albero_n || '';
+      document.getElementById('data').value = t.data || '';
+      document.getElementById('committente').value = t.committente || '';
+      document.getElementById('operatore').value = t.operatore || '';
+      document.getElementById('specie').value = t.specie || '';
+      document.getElementById('ubicazione').value = t.ubicazione || '';
+      document.getElementById('citta').value = t.citta || '';
+      document.getElementById('gps').value = t.gps || '';
+      document.getElementById('h_albero').value = t.h_albero || '';
+      document.getElementById('h_tronco').value = t.h_tronco || '';
+      document.getElementById('circ_fusto').value = t.circ_fusto || '';
+      document.getElementById('diam_chioma').value = t.diam_chioma || '';
+      document.getElementById('biforcazione').value = t.biforcazione || '';
+      document.getElementById('inclinazione').value = t.inclinazione || '';
+      document.getElementById('stadio').value = t.stadio || '';
+      document.getElementById('forza').value = t.forza || '';
+      document.getElementById('obs_chioma').value = t.obs_chioma || '';
+      document.getElementById('obs_fusto').value = t.obs_fusto || '';
+      document.getElementById('obs_colletto').value = t.obs_colletto || '';
+      document.getElementById('cpc').value = t.cpc || '';
+
+      const rivSel = document.getElementById('rivedibilita');
+      const cleanRiv = (t.rivedibilita || '').replace(/^Rivedibilità:\s*/i, '').trim();
+      if ([...rivSel.options].some(o => o.value === cleanRiv)) {
+        rivSel.value = cleanRiv;
+      } else {
+        rivSel.value = '';
+      }
+      updateRivedibilitaStyle();
+
+      document.getElementById('interventi').value = t.interventi || '';
+
+      currentPhotos = {
+        1: t.foto1 || '',
+        2: t.foto2 || '',
+        3: t.foto3 || '',
+        4: t.foto4 || ''
+      };
+      [1, 2, 3, 4].forEach(s => renderPhotoPreview(s, currentPhotos[s]));
+      switchTab('scheda');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteTree(id) {
+      if (!confirm('Eliminare definitivamente questa scheda VTA?')) return;
+      trees = trees.filter(t => t.id !== id);
+      localStorage.setItem('vta_trees_v2', JSON.stringify(trees));
+      renderArchive();
+      showToast('Scheda eliminata');
+    }
+
+    function getCpcBadgeHtml(cpc) {
+      const colors = {
+        'A': 'bg-green-100 text-green-800 border-green-300',
+        'B': 'bg-blue-100 text-blue-800 border-blue-300',
+        'C': 'bg-yellow-100 text-yellow-800 border-yellow-300',
+        'C/D': 'bg-orange-100 text-orange-800 border-orange-300',
+        'D': 'bg-red-100 text-red-800 border-red-300'
+      };
+      const cls = colors[cpc] || 'bg-slate-100 text-slate-700 border-slate-300';
+      return `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${cls}">${cpc || '-'}</span>`;
+    }
+
+    function renderArchive() {
+      document.getElementById('count-badge').textContent = trees.length;
+      const tbody = document.getElementById('archiveTableBody');
+      if (trees.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-xs">Nessuna scheda VTA salvata in archivio. Compila il modulo nella prima scheda.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = trees.map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-3 font-bold text-[#1b4332]">${t.albero_n}</td>
+          <td class="py-3 px-3 italic">${t.specie}</td>
+          <td class="py-3 px-3 text-slate-600">${t.ubicazione || '-'}</td>
+          <td class="py-3 px-3">${t.circ_fusto ? t.circ_fusto + ' cm' : '-'}</td>
+          <td class="py-3 px-3">${t.h_albero ? t.h_albero + ' m' : '-'}</td>
+          <td class="py-3 px-3">${getCpcBadgeHtml(t.cpc)}</td>
+          <td class="py-3 px-3 text-xs ${t.rivedibilita === 'ABBATTIMENTO' ? 'text-red-700 font-bold' : ''}">${t.rivedibilita || '-'}</td>
+          <td class="py-3 px-3 text-right space-x-1 whitespace-nowrap">
+            <button onclick="exportSingleTreePDF('${t.id}')" title="Esporta PDF (.pdf)" class="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-700 rounded text-xs font-medium">PDF</button>
+            <button onclick="exportSingleTreeDocx('${t.id}')" title="Esporta Word (.docx)" class="px-2.5 py-1 bg-[#e8f3ee] hover:bg-[#d1e7dd] text-[#1b4332] rounded text-xs font-medium">Word</button>
+            <button onclick="editTree('${t.id}')" title="Modifica" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs font-medium">Modifica</button>
+            <button onclick="deleteTree('${t.id}')" title="Elimina" class="px-2.5 py-1 bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-700 rounded text-xs font-medium">Elimina</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function exportArchiveJSON() {
+      const blob = new Blob([JSON.stringify(trees, null, 2)], { type: 'application/json' });
+      saveAs(blob, `backup_censimento_VTA_${new Date().toISOString().slice(0, 10)}.json`);
+    }
+
+    function importArchiveJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (Array.isArray(imported)) {
+            trees = imported;
+            localStorage.setItem('vta_trees_v2', JSON.stringify(trees));
+            renderArchive();
+            showToast(`Ripristinate ${trees.length} schede dall'archivio JSON`);
+          }
+        } catch (err) {
+          showToast('File JSON non valido');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==========================================
+    // LEAFLET ORTHOPHOTO MAP & A3 VERTICAL EXPORTS
+    // ==========================================
+    function getCpcHexColor(cpc) {
+      const mapColors = {
+        'A': '#16a34a',
+        'B': '#2563eb',
+        'C': '#eab308',
+        'C/D': '#f97316',
+        'D': '#dc2626'
+      };
+      return mapColors[cpc] || '#475569';
+    }
+
+    function parseGpsCoords(gpsStr) {
+      if (!gpsStr) return null;
+      const parts = gpsStr.split(',').map(s => parseFloat(s.trim()));
+      if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+        return [parts[0], parts[1]];
+      }
+      return null;
+    }
+
+    function initOrUpdateMap() {
+      if (!map) {
+        map = L.map('map', { preferCanvas: true }).setView([41.9028, 12.4964], 15);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+          maxZoom: 20,
+          crossOrigin: true
+        }).addTo(map);
+        markersLayer = L.layerGroup().addTo(map);
+      }
+
+      setTimeout(() => {
+        map.invalidateSize();
+        renderMapMarkers();
+      }, 200);
+    }
+
+    function renderMapMarkers() {
+      if (!markersLayer) return;
+      markersLayer.clearLayers();
+      const bounds = [];
+
+      trees.forEach(t => {
+        const coords = parseGpsCoords(t.gps);
+        if (coords) {
+          bounds.push(coords);
+          const color = getCpcHexColor(t.cpc);
+          const marker = L.circleMarker(coords, {
+            radius: 10,
+            fillColor: color,
+            color: '#ffffff',
+            weight: 2.5,
+            opacity: 1,
+            fillOpacity: 0.92
+          });
+
+          const gmapsUrl = `https://www.google.com/maps?q=${coords[0]},${coords[1]}`;
+          marker.bindPopup(`
+            <div style="font-family: Inter, sans-serif; font-size: 12px; min-width: 170px;">
+              <div style="font-weight: 700; color: #1b4332; font-size: 13px;">Albero N° ${t.albero_n}</div>
+              <div style="font-style: italic; margin-bottom: 4px;">${t.specie}</div>
+              <div><strong>C.P.C.:</strong> <span style="color:${color}; font-weight:700;">${t.cpc || '-'}</span></div>
+              <div><strong>Circ.:</strong> ${t.circ_fusto ? t.circ_fusto + ' cm' : '-'} · <strong>H:</strong> ${t.h_albero ? t.h_albero + ' m' : '-'}</div>
+              <div style="margin-top: 6px;">
+                <a href="${gmapsUrl}" target="_blank" style="color: #2563eb; text-decoration: underline; font-weight: 600;">Apri in Google Maps ↗</a>
+              </div>
+            </div>
+          `);
+          marker.addTo(markersLayer);
+        }
+      });
+
+      if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 18 });
+      }
+    }
+
+    function centerMapOnTrees() {
+      renderMapMarkers();
+    }
+
+    async function captureMapDataUrl() {
+      const mapEl = document.getElementById('map');
+      const canvas = await html2canvas(mapEl, {
+        useCORS: true,
+        allowTaint: false,
+        scale: 2
+      });
+      return canvas.toDataURL('image/png');
+    }
+
+    async function exportA3VerticalPDF() {
+      showToast('Generazione Tavola UNI A3 Verticale PDF in corso...');
+      try {
+        const mapImgData = await captureMapDataUrl();
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a3' });
+
+        pdf.setDrawColor(27, 67, 50);
+        pdf.setLineWidth(0.8);
+        pdf.rect(10, 10, 277, 400);
+
+        pdf.setFillColor(27, 67, 50);
+        pdf.rect(10, 10, 277, 18, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(14);
+        pdf.text('TAVOLA DI LOCALIZZAZIONE ARBOREO-STRUTTURALE (V.T.A.) - FORMATO UNI A3 VERTICALE', 148.5, 21, { align: 'center' });
+
+        pdf.addImage(mapImgData, 'PNG', 15, 33, 267, 250);
+        pdf.setDrawColor(148, 163, 184);
+        pdf.setLineWidth(0.4);
+        pdf.rect(15, 33, 267, 250);
+
+        pdf.setFillColor(232, 243, 238);
+        pdf.rect(15, 288, 267, 10, 'F');
+        pdf.setTextColor(27, 67, 50);
+        pdf.setFontSize(11);
+        pdf.text('LEGENDA CLASSI DI PROPENSIONE AL CEDIMENTO (C.P.C.) & ELENCO ESEMPLARI', 20, 294.5);
+
+        const legendItems = [
+          { code: 'A', label: 'Classe A - Trascurabile', rgb: [22, 163, 74] },
+          { code: 'B', label: 'Classe B - Bassa', rgb: [37, 99, 235] },
+          { code: 'C', label: 'Classe C - Moderata', rgb: [234, 179, 8] },
+          { code: 'C/D', label: 'Classe C/D - Elevata', rgb: [249, 115, 22] },
+          { code: 'D', label: 'Classe D - Estrema', rgb: [220, 38, 38] }
+        ];
+
+        let lx = 20;
+        legendItems.forEach(item => {
+          pdf.setFillColor(...item.rgb);
+          pdf.circle(lx + 2, 305, 2.5, 'F');
+          pdf.setTextColor(30, 41, 59);
+          pdf.setFontSize(9.5);
+          pdf.setFont('helvetica', 'bold');
+          pdf.text(item.label, lx + 7, 306.2);
+          lx += 52;
+        });
+
+        let ty = 316;
+        pdf.setFontSize(8.5);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text('N° Albero', 20, ty);
+        pdf.text('Specie', 45, ty);
+        pdf.text('Ubicazione', 115, ty);
+        pdf.text('Circ. (cm)', 175, ty);
+        pdf.text('H (m)', 200, ty);
+        pdf.text('C.P.C.', 220, ty);
+        pdf.text('Coordinate GPS', 240, ty);
+        pdf.line(15, ty + 2, 282, ty + 2);
+
+        pdf.setFont('helvetica', 'normal');
+        ty += 7;
+        trees.slice(0, 14).forEach(t => {
+          pdf.text(String(t.albero_n || '-'), 20, ty);
+          pdf.text(String(t.specie || '-').slice(0, 36), 45, ty);
+          pdf.text(String(t.ubicazione || '-').slice(0, 30), 115, ty);
+          pdf.text(String(t.circ_fusto || '-'), 175, ty);
+          pdf.text(String(t.h_albero || '-'), 200, ty);
+          pdf.text(String(t.cpc || '-'), 220, ty);
+          pdf.text(String(t.gps || '-'), 240, ty);
+          ty += 5.5;
+        });
+
+        pdf.setDrawColor(27, 67, 50);
+        pdf.setLineWidth(0.6);
+        pdf.rect(15, 386, 267, 19);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(9);
+        pdf.setTextColor(27, 67, 50);
+        const comm = trees[0]?.committente || 'Censimento Arboreo V.T.A.';
+        const oper = trees[0]?.operatore || 'Dott. Per. Agr. Fabio Bettini';
+        const dataRil = trees[0]?.data || new Date().toISOString().slice(0, 10);
+        pdf.text(`COMMITTENTE: ${comm}`, 20, 393);
+        pdf.text(`OPERATORE: ${oper}`, 130, 393);
+        pdf.text(`DATA: ${dataRil}`, 235, 393);
+        pdf.setFont('helvetica', 'normal');
+        pdf.text(`Totale esemplari in archivio: ${trees.length} · Sistema di riferimento: WGS84 (Lat/Lon)`, 20, 400);
+
+        pdf.save(`Tavola_A3_Verticale_VTA_${dataRil}.pdf`);
+        showToast('Tavola UNI A3 Verticale PDF esportata');
+      } catch (err) {
+        console.error(err);
+        showToast('Errore durante la creazione del PDF A3');
+      }
+    }
+
+    async function exportA3VerticalWord() {
+      showToast('Generazione Tavola UNI A3 Verticale Word (.docx) in corso...');
+      try {
+        const mapImgData = await captureMapDataUrl();
+        const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, BorderStyle, AlignmentType, ImageRun, ShadingType } = docx;
+
+        const borderStyle = {
+          top: { style: BorderStyle.SINGLE, size: 6, color: "1B4332" },
+          bottom: { style: BorderStyle.SINGLE, size: 6, color: "1B4332" },
+          left: { style: BorderStyle.SINGLE, size: 6, color: "1B4332" },
+          right: { style: BorderStyle.SINGLE, size: 6, color: "1B4332" }
+        };
+
+        const table = new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({
+              children: [
+                new TableCell({
+                  shading: { fill: "1B4332", type: ShadingType.CLEAR, color: "auto" },
+                  borders: borderStyle,
+                  margins: { top: 140, bottom: 140, left: 140, right: 140 },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      children: [
+                        new TextRun({
+                          text: "TAVOLA DI LOCALIZZAZIONE ARBOREO-STRUTTURALE (V.T.A.) - FORMATO UNI A3 VERTICALE",
+                          bold: true,
+                          size: 26,
+                          color: "FFFFFF",
+                          font: "Calibri"
+                        })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            }),
+            new TableRow({
+              children: [
+                new TableCell({
+                  borders: borderStyle,
+                  margins: { top: 100, bottom: 100, left: 100, right: 100 },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      children: [
+                        new ImageRun({
+                          data: base64ToUint8Array(mapImgData),
+                          transformation: { width: 740, height: 680 }
+                        })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            }),
+            new TableRow({
+              children: [
+                new TableCell({
+                  shading: { fill: "E8F3EE", type: ShadingType.CLEAR, color: "auto" },
+                  borders: borderStyle,
+                  margins: { top: 100, bottom: 100, left: 140, right: 140 },
+                  children: [
+                    new Paragraph({
+                      children: [
+                        new TextRun({ text: "LEGENDA CLASSI C.P.C.:   ", bold: true, size: 20, color: "1B4332", font: "Calibri" }),
+                        new TextRun({ text: "● Classe A (Trascurabile)   ", bold: true, size: 19, color: "16A34A", font: "Calibri" }),
+                        new TextRun({ text: "● Classe B (Bassa)   ", bold: true, size: 19, color: "2563EB", font: "Calibri" }),
+                        new TextRun({ text: "● Classe C (Moderata)   ", bold: true, size: 19, color: "CA8A04", font: "Calibri" }),
+                        new TextRun({ text: "● Classe C/D (Elevata)   ", bold: true, size: 19, color: "EA580C", font: "Calibri" }),
+                        new TextRun({ text: "● Classe D (Estrema)", bold: true, size: 19, color: "DC2626", font: "Calibri" })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            }),
+            new TableRow({
+              children: [
+                new TableCell({
+                  borders: borderStyle,
+                  margins: { top: 100, bottom: 100, left: 140, right: 140 },
+                  children: [
+                    new Paragraph({
+                      children: [
+                        new TextRun({
+                          text: `CARTIGLIO TECNICO · Committente: ${trees[0]?.committente || '-'}  |  Operatore: ${trees[0]?.operatore || 'Dott. Per. Agr. Fabio Bettini'}  |  Totale esemplari: ${trees.length}  |  Data: ${new Date().toISOString().slice(0, 10)}`,
+                          bold: true,
+                          size: 19,
+                          color: "1E293B",
+                          font: "Calibri"
+                        })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            })
+          ]
+        });
+
+        const doc = new Document({
+          sections: [{
+            properties: {
+              page: {
+                size: { width: 16838, height: 23811, orientation: docx.PageOrientation.PORTRAIT },
+                margin: { top: 567, bottom: 567, left: 567, right: 567 }
+              }
+            },
+            children: [table]
+          }]
+        });
+
+        const blob = await Packer.toBlob(doc);
+        saveAs(blob, `Tavola_A3_Verticale_VTA_${new Date().toISOString().slice(0, 10)}.docx`);
+        showToast('Tavola UNI A3 Verticale Word (.docx) esportata');
+      } catch (err) {
+        console.error(err);
+        showToast('Errore durante la creazione del Word A3');
+      }
+    }
+
+    // ==========================================
+    // PWA SERVICE WORKER & OFFLINE STATUS
+    // ==========================================
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(() => console.log('Service Worker VTA registrato con successo'))
+          .catch((err) => console.warn('Errore registrazione Service Worker:', err));
+      });
+    }
+
+    window.addEventListener('offline', () => showToast('Modalità Offline attiva: i dati restano salvati in locale'));
+    window.addEventListener('online', () => showToast('Connessione Internet ripristinata'));
+  </script>
+</body>
+</html>
