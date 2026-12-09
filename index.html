@@ -742,6 +742,7 @@
     let inclAngleDeg = 0;
     let inclHeadingDeg = 0;
     let inclSensorLocked = false;
+    let inclSensorActive = false;
 
     function headingToCardinal(deg) {
       const dirs = [
@@ -757,42 +758,80 @@
       const cardinal = headingToCardinal(inclHeadingDeg);
       const roundedHeading = Math.round(((inclHeadingDeg % 360) + 360) % 360);
 
-      document.getElementById('inclMobileLine').style.transform = `rotate(${inclAngleDeg}deg)`;
-      document.getElementById('inclManualSlider').value = Math.round(inclAngleDeg);
-      document.getElementById('inclReadoutDeg').textContent = `${absDeg}°`;
-      document.getElementById('inclReadoutDir').textContent = `Direzione: ${cardinal} (${roundedHeading}°)`;
+      const lineEl = document.getElementById('inclMobileLine');
+      const sliderEl = document.getElementById('inclManualSlider');
+      const degEl = document.getElementById('inclReadoutDeg');
+      const dirEl = document.getElementById('inclReadoutDir');
+
+      if (lineEl) lineEl.style.transform = `rotate(${inclAngleDeg}deg)`;
+      if (sliderEl) sliderEl.value = Math.round(inclAngleDeg);
+      if (degEl) degEl.textContent = `${absDeg}°`;
+      if (dirEl) dirEl.textContent = `Direzione: ${cardinal} (${roundedHeading}°)`;
+    }
+
+    function handleDeviceMotion(event) {
+      if (inclSensorLocked) return;
+      const acc = event.accelerationIncludingGravity;
+      if (!acc || acc.x === null || acc.y === null) return;
+
+      const rawRad = Math.atan2(acc.x, -acc.y);
+      let deg = (rawRad * 180) / Math.PI;
+      deg = Math.max(-45, Math.min(45, deg));
+      inclAngleDeg = inclAngleDeg * 0.7 + deg * 0.3;
+      inclSensorActive = true;
+      updateInclinometerUI();
     }
 
     function handleDeviceOrientation(event) {
       if (typeof event.webkitCompassHeading === 'number' && !isNaN(event.webkitCompassHeading)) {
         inclHeadingDeg = event.webkitCompassHeading;
       } else if (typeof event.alpha === 'number' && !isNaN(event.alpha)) {
-        inclHeadingDeg = 360 - event.alpha;
+        inclHeadingDeg = (360 - event.alpha) % 360;
       }
 
-      if (!inclSensorLocked && typeof event.gamma === 'number' && !isNaN(event.gamma)) {
-        let clamped = Math.max(-45, Math.min(45, event.gamma));
-        inclAngleDeg = clamped;
+      if (!inclSensorActive && !inclSensorLocked && typeof event.gamma === 'number' && !isNaN(event.gamma)) {
+        inclAngleDeg = Math.max(-45, Math.min(45, event.gamma));
       }
       updateInclinometerUI();
     }
 
+    function startSensorListeners() {
+      window.addEventListener('devicemotion', handleDeviceMotion, true);
+      window.addEventListener('deviceorientationabsolute', handleDeviceOrientation, true);
+      window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+    }
+
+    function stopSensorListeners() {
+      window.removeEventListener('devicemotion', handleDeviceMotion, true);
+      window.removeEventListener('deviceorientationabsolute', handleDeviceOrientation, true);
+      window.removeEventListener('deviceorientation', handleDeviceOrientation, true);
+    }
+
     async function requestIosMotionPermission() {
+      const btn = document.getElementById('btnEnableSensors');
       try {
+        let granted = true;
+
         if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-          const response = await DeviceOrientationEvent.requestPermission();
-          if (response === 'granted') {
-            window.addEventListener('deviceorientation', handleDeviceOrientation, true);
-            document.getElementById('btnEnableSensors').textContent = 'Sensori Attivi ✓';
-            document.getElementById('btnEnableSensors').classList.replace('bg-amber-500', 'bg-emerald-500');
-            showToast('Sensori inclinazione e bussola attivati!');
-          } else {
-            showToast('Permesso sensori negato: usa lo slider manuale in basso.');
+          const resOri = await DeviceOrientationEvent.requestPermission();
+          if (resOri !== 'granted') granted = false;
+        }
+
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          const resMot = await DeviceMotionEvent.requestPermission();
+          if (resMot !== 'granted') granted = false;
+        }
+
+        if (granted) {
+          startSensorListeners();
+          if (btn) {
+            btn.textContent = 'Sensori Attivi ✓';
+            btn.classList.remove('bg-amber-500', 'hover:bg-amber-400', 'text-slate-950');
+            btn.classList.add('bg-emerald-500', 'text-white');
           }
+          showToast('Sensori inclinazione e bussola attivati!');
         } else {
-          window.addEventListener('deviceorientation', handleDeviceOrientation, true);
-          document.getElementById('btnEnableSensors').textContent = 'Sensori Attivi ✓';
-          showToast('Sensori attivati');
+          showToast('Permesso sensori negato: usa lo slider manuale in basso.');
         }
       } catch (err) {
         console.warn('Errore permessi sensori:', err);
@@ -816,32 +855,49 @@
       const modal = document.getElementById('inclinometerModal');
       modal.classList.remove('hidden');
       inclSensorLocked = false;
+      inclSensorActive = false;
+      inclAngleDeg = 0;
+      updateInclinometerUI();
       document.getElementById('btnLockSensor').textContent = 'Sensore: Auto';
 
-      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
-        window.addEventListener('deviceorientation', handleDeviceOrientation, true);
-        document.getElementById('btnEnableSensors').classList.add('hidden');
+      const needsIosPermission =
+        (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') ||
+        (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function');
+
+      const btnSensors = document.getElementById('btnEnableSensors');
+      if (!needsIosPermission) {
+        startSensorListeners();
+        if (btnSensors) btnSensors.classList.add('hidden');
       } else {
-        document.getElementById('btnEnableSensors').classList.remove('hidden');
+        if (btnSensors) {
+          btnSensors.classList.remove('hidden');
+          btnSensors.textContent = 'Attiva Sensori iPhone';
+        }
       }
 
-      try {
-        inclStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false
-        });
-        const video = document.getElementById('inclCameraVideo');
-        video.srcObject = inclStream;
-      } catch (err) {
-        console.error('Errore fotocamera inclinometro:', err);
-        showToast('Impossibile aprire la fotocamera (verifica HTTPS o permessi Safari)');
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          inclStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+          const video = document.getElementById('inclCameraVideo');
+          video.srcObject = inclStream;
+          await video.play().catch(() => {});
+        } catch (err) {
+          console.error('Errore fotocamera inclinometro:', err);
+          showToast('Fotocamera non disponibile: usa i sensori o lo slider manuale');
+        }
+      } else {
+        showToast('Fotocamera non supportata su questo browser (verifica HTTPS)');
       }
-      lucide.createIcons();
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     function closeInclinometerModal() {
       document.getElementById('inclinometerModal').classList.add('hidden');
-      window.removeEventListener('deviceorientation', handleDeviceOrientation, true);
+      stopSensorListeners();
       if (inclStream) {
         inclStream.getTracks().forEach(t => t.stop());
         inclStream = null;
@@ -952,8 +1008,7 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&apos;')
-        .replace(/?
-/g, '</w:t><w:br/><w:t xml:space="preserve">');
+        .replace(/\r?\n/g, '</w:t><w:br/><w:t xml:space="preserve">');
     }
 
     function base64ToUint8Array(base64) {
