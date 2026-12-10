@@ -571,10 +571,10 @@
 
       <!-- Box lettura in tempo reale in alto -->
       <div class="absolute top-3 left-3 right-3 flex justify-between items-start gap-2 pointer-events-none">
-        <div class="bg-black/75 backdrop-blur-md border border-white/20 rounded-xl px-3.5 py-2 text-white">
-          <div class="text-[10px] uppercase tracking-wider text-slate-300">Inclinazione Rilevata</div>
-          <div id="inclReadoutDeg" class="text-2xl font-extrabold text-amber-400">0°</div>
-          <div id="inclReadoutDir" class="text-xs font-semibold text-emerald-300">Direzione: Nord (0°)</div>
+        <div class="bg-black/80 backdrop-blur-md border border-white/20 rounded-xl px-3.5 py-2 text-white space-y-0.5">
+          <div id="inclCamDir" class="text-[10px] font-medium uppercase tracking-wider text-slate-300">Camera punta: Nord (0°)</div>
+          <div id="inclReadoutDeg" class="text-xl sm:text-2xl font-extrabold text-amber-400">0° (Verticale)</div>
+          <div id="inclReadoutDir" class="text-xs font-bold text-emerald-300">Inclinazione pianta: Verticale</div>
         </div>
         <button type="button" id="btnEnableSensors" onclick="requestIosMotionPermission()" class="pointer-events-auto bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3 py-2 rounded-xl shadow-lg">
           Attiva Sensori iPhone
@@ -736,11 +736,11 @@
     }
 
     // ==========================================
-    // PUNTO 3: INCLINOMETRO CAMERA + LIVELLA + PUNTI CARDINALI + FOTO 4
+    // PUNTO 3: INCLINOMETRO CAMERA + LIVELLA + DIREZIONE REALE DI INCLINAZIONE PIANTA + FOTO 4
     // ==========================================
     let inclStream = null;
-    let inclAngleDeg = 0;
-    let inclHeadingDeg = 0;
+    let inclAngleDeg = 0; // negativo = sinistra sullo schermo, positivo = destra sullo schermo
+    let cameraHeadingDeg = 0; // azimuth in cui guarda la fotocamera (0 = Nord, 90 = Est, 180 = Sud, 270 = Ovest)
     let inclSensorLocked = false;
     let inclSensorActive = false;
 
@@ -749,7 +749,8 @@
         'Nord', 'Nord-Est', 'Est', 'Sud-Est',
         'Sud', 'Sud-Ovest', 'Ovest', 'Nord-Ovest'
       ];
-      const idx = Math.round(((deg % 360) + 360) % 360 / 45) % 8;
+      const norm = ((deg % 360) + 360) % 360;
+      const idx = Math.round(norm / 45) % 8;
       return dirs[idx];
     }
 
@@ -759,20 +760,45 @@
       return Math.max(1, Math.round(absVal));
     }
 
+    // Calcola il verso reale di inclinazione della pianta:
+    // - Se inclAngleDeg > 0 (pianta inclinata verso DESTRA sullo schermo): +90° rispetto alla direzione fotocamera
+    // - Se inclAngleDeg < 0 (pianta inclinata verso SINISTRA sullo schermo): -90° (ovvero +270°) rispetto alla direzione fotocamera
+    function computeTreeLeanAzimuth() {
+      const camAz = ((cameraHeadingDeg % 360) + 360) % 360;
+      if (inclAngleDeg > 0) {
+        return (camAz + 90) % 360; // Destra rispetto alla vista camera
+      } else if (inclAngleDeg < 0) {
+        return (camAz + 270) % 360; // Sinistra rispetto alla vista camera
+      }
+      return camAz;
+    }
+
     function updateInclinometerUI() {
       const displayDeg = formatInclinationDegrees(inclAngleDeg);
-      const cardinal = headingToCardinal(inclHeadingDeg);
-      const roundedHeading = Math.round(((inclHeadingDeg % 360) + 360) % 360);
+      const camAz = Math.round(((cameraHeadingDeg % 360) + 360) % 360);
+      const camCardinal = headingToCardinal(camAz);
+
+      const leanAz = Math.round(computeTreeLeanAzimuth());
+      const leanCardinal = headingToCardinal(leanAz);
+      const sideLabel = inclAngleDeg > 0.7 ? 'DX' : (inclAngleDeg < -0.7 ? 'SX' : 'Asse');
 
       const lineEl = document.getElementById('inclMobileLine');
       const sliderEl = document.getElementById('inclManualSlider');
       const degEl = document.getElementById('inclReadoutDeg');
       const dirEl = document.getElementById('inclReadoutDir');
+      const camEl = document.getElementById('inclCamDir');
 
       if (lineEl) lineEl.style.transform = `rotate(${inclAngleDeg.toFixed(1)}deg)`;
       if (sliderEl) sliderEl.value = Math.round(inclAngleDeg);
-      if (degEl) degEl.textContent = `${displayDeg}°`;
-      if (dirEl) dirEl.textContent = `Direzione: ${cardinal} (${roundedHeading}°)`;
+      if (degEl) degEl.textContent = displayDeg === 0 ? '0° (Verticale)' : `${displayDeg}° (${sideLabel})`;
+      if (dirEl) {
+        dirEl.textContent = displayDeg === 0
+          ? 'Inclinazione pianta: Verticale'
+          : `Inclinazione pianta: verso ${leanCardinal} (${leanAz}°)`;
+      }
+      if (camEl) {
+        camEl.textContent = `Camera punta: ${camCardinal} (${camAz}°)`;
+      }
     }
 
     function handleDeviceMotion(event) {
@@ -784,7 +810,6 @@
       let deg = (rawRad * 180) / Math.PI;
       deg = Math.max(-45, Math.min(45, deg));
 
-      // Reattività elevata per rilevare istantaneamente già 1° di inclinazione
       inclAngleDeg = inclSensorActive ? (inclAngleDeg * 0.35 + deg * 0.65) : deg;
       inclSensorActive = true;
       updateInclinometerUI();
@@ -792,9 +817,9 @@
 
     function handleDeviceOrientation(event) {
       if (typeof event.webkitCompassHeading === 'number' && !isNaN(event.webkitCompassHeading)) {
-        inclHeadingDeg = event.webkitCompassHeading;
+        cameraHeadingDeg = event.webkitCompassHeading;
       } else if (typeof event.alpha === 'number' && !isNaN(event.alpha)) {
-        inclHeadingDeg = (360 - event.alpha) % 360;
+        cameraHeadingDeg = (360 - event.alpha) % 360;
       }
 
       if (!inclSensorActive && !inclSensorLocked && typeof event.gamma === 'number' && !isNaN(event.gamma)) {
@@ -869,7 +894,6 @@
       updateInclinometerUI();
       document.getElementById('btnLockSensor').textContent = 'Sensore: Auto';
 
-      // Avvia sempre i listener subito
       startSensorListeners();
 
       const needsIosPermission =
@@ -918,12 +942,12 @@
     function captureInclinationAndSave() {
       const video = document.getElementById('inclCameraVideo');
       const displayDeg = formatInclinationDegrees(inclAngleDeg);
-      const cardinal = headingToCardinal(inclHeadingDeg);
-      const roundedHeading = Math.round(((inclHeadingDeg % 360) + 360) % 360);
+      const leanAz = Math.round(computeTreeLeanAzimuth());
+      const leanCardinal = headingToCardinal(leanAz);
 
       const textResult = displayDeg === 0
         ? `Verticale (0°)`
-        : `${displayDeg}° verso ${cardinal} (${roundedHeading}°)`;
+        : `${displayDeg}° verso ${leanCardinal} (${leanAz}°)`;
 
       document.getElementById('inclinazione').value = textResult;
 
@@ -973,7 +997,7 @@
       ctx.fillRect(0, h - bannerH, w, bannerH);
       ctx.fillStyle = '#fbbf24';
       ctx.font = `bold ${Math.max(22, Math.round(w * 0.036))}px Inter, sans-serif`;
-      ctx.fillText(`INCLINAZIONE: ${textResult}`, 24, h - bannerH / 2 + 8);
+      ctx.fillText(`INCLINAZIONE PIANTA: ${textResult}`, 24, h - bannerH / 2 + 8);
 
       const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
       currentPhotos[4] = dataUrl;
@@ -983,7 +1007,6 @@
       showToast(`Rilevata inclinazione: ${textResult} (salvata in Foto 4)`);
     }
 
-    // ==========================================
     // ==========================================
     // COPERTINA RIEPILOGATIVA VTA (WORD & PDF)
     // ==========================================
