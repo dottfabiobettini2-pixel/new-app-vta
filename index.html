@@ -666,6 +666,7 @@
           req.onerror = () => reject(req.error);
         });
 
+        // Migrazione automatica da localStorage se presente
         const legacyRaw = localStorage.getItem('vta_trees_v2');
         if (legacyRaw) {
           try {
@@ -1242,7 +1243,8 @@
           <w:tc><w:tcPr><w:tcW w:w="2138" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="1B4332"/>${borderXml}</w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/></w:rPr><w:t>Rivedibilità</w:t></w:r></w:p></w:tc>
         </w:tr>
         ${summaryRowsXml}
-      </w:tbl>`;
+      </w:tbl>
+      <w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
     }
 
     // ==========================================
@@ -1349,6 +1351,7 @@
       });
     }
 
+    // Normalizza i segnaposto {{...}} spezzati da Word (es. <w:proofErr> attorno a {{citta}})
     function normalizeTemplatePlaceholders(xml) {
       let cleaned = xml.replace(/<w:proofErr\b[^>]*\/>/g, '');
       cleaned = cleaned.replace(/\{\{(?:<[^>]+>|\s)*([a-zA-Z0-9_ \/]+?)(?:<[^>]+>|\s)*\}\}/g, '{{$1}}');
@@ -1375,21 +1378,10 @@
       const bodyEnd = baseDocXml.lastIndexOf('</w:body>');
       const fullBody = baseDocXml.slice(bodyStart, bodyEnd);
       const sectPrIdx = fullBody.lastIndexOf('<w:sectPr');
-      let templateBodyContent = sectPrIdx !== -1 ? fullBody.slice(0, sectPrIdx) : fullBody;
+      const templateBodyContent = sectPrIdx !== -1 ? fullBody.slice(0, sectPrIdx) : fullBody;
       const sectPrXml = sectPrIdx !== -1 ? fullBody.slice(sectPrIdx) : '';
 
-      // 1. Elimina i paragrafi vuoti prima della Pagina 2 (che ha gia' pageBreakBefore)
-      templateBodyContent = templateBodyContent.replace(
-        /(?:<w:p\b[^>]*>(?:\s*<w:pPr>(?:(?!<w:pageBreakBefore)[\s\S])*?<\/w:pPr>)?\s*<\/w:p>\s*)+(?=<w:p\b[^>]*>\s*<w:pPr>[\s\S]*?<w:pageBreakBefore\s*\/>)/g,
-        ''
-      );
-
-      // 2. Elimina i paragrafi vuoti in coda al template per evitare pagine bianche tra le schede
-      templateBodyContent = templateBodyContent.replace(
-        /(?:<w:p\b[^>]*>(?:\s*<w:pPr>[\s\S]*?<\/w:pPr>)?\s*<\/w:p>\s*)+$/,
-        ''
-      );
-
+      // Include la pagina di riassunto SOLO se includeCover === true (esportazione completa)
       let combinedBodies = includeCover ? buildWordCoverPageXml(treeList) : '';
       let imgCounter = 1;
       let linkCounter = 1;
@@ -1398,7 +1390,7 @@
         const t = treeList[tIdx];
         let bodyChunk = templateBodyContent;
 
-        // Coordinate GPS cliccabili verso Google Maps
+        // 1. Coordinate GPS cliccabili verso Google Maps
         const gpsStr = (t.gps || '').trim();
         const coords = parseGpsCoords(gpsStr);
         if (coords) {
@@ -1415,7 +1407,7 @@
           bodyChunk = bodyChunk.split('{{gps}}').join(escapeXml(gpsStr || '-'));
         }
 
-        // Testi scheda
+        // 2. Testi scheda
         const rivedibilitaText = t.rivedibilita
           ? (t.rivedibilita === 'ABBATTIMENTO' ? 'ABBATTIMENTO' : `Rivedibilità: ${t.rivedibilita}`)
           : '-';
@@ -1448,16 +1440,16 @@
           bodyChunk = bodyChunk.split(placeholder).join(escapeXml(val));
         }
 
-        // Foto ottimizzate per non sforare l'altezza della Pagina 2
+        // 3. Foto con deduplicazione media nel file .docx e piena altezza in Pagina 2
         const mediaCache = new Map();
         const photoSlots = [
           { tag: '{{foto_gen}}', dataUrl: t.foto1, maxW: 195, maxH: 145 },
           { tag: '{{foto_part1}}', dataUrl: t.foto2, maxW: 175, maxH: 145 },
           { tag: '{{foto_part2}}', dataUrl: t.foto3, maxW: 175, maxH: 145 },
-          { tag: '{{foto_gen_big}}', dataUrl: t.foto1, maxW: 295, maxH: 330 },
-          { tag: '{{foto_part1_big}}', dataUrl: t.foto2, maxW: 295, maxH: 330 },
-          { tag: '{{foto_part2_big}}', dataUrl: t.foto3, maxW: 295, maxH: 330 },
-          { tag: '{{foto_inclinazione}}', dataUrl: t.foto4, maxW: 295, maxH: 330 }
+          { tag: '{{foto_gen_big}}', dataUrl: t.foto1, maxW: 310, maxH: 418 },
+          { tag: '{{foto_part1_big}}', dataUrl: t.foto2, maxW: 310, maxH: 418 },
+          { tag: '{{foto_part2_big}}', dataUrl: t.foto3, maxW: 310, maxH: 418 },
+          { tag: '{{foto_inclinazione}}', dataUrl: t.foto4, maxW: 310, maxH: 418 }
         ];
 
         for (const slot of photoSlots) {
@@ -1490,19 +1482,11 @@
           }
         }
 
-        // Inizio su nuova pagina tramite pageBreakBefore (mai pagine bianche)
-        if (includeCover || tIdx > 0) {
-          if (/<w:pPr>/.test(bodyChunk)) {
-            bodyChunk = bodyChunk.replace(/<w:pPr>/, '<w:pPr><w:pageBreakBefore/>');
-          } else {
-            bodyChunk = bodyChunk.replace(/<w:p(\b[^>]*)>/, '<w:p$1><w:pPr><w:pageBreakBefore/></w:pPr>');
-          }
+        if (tIdx > 0) {
+          combinedBodies += `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
         }
         combinedBodies += bodyChunk;
       }
-
-      // Singolo paragrafo finale compatto per conformita' OOXML prima di w:sectPr
-      combinedBodies += `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>`;
 
       const finalDocXml =
         baseDocXml.slice(0, bodyStart) +
@@ -1520,6 +1504,7 @@
       });
     }
 
+    // Esportazione singola scheda dal modulo: SENZA riassunto iniziale (includeCover = false)
     async function exportCurrentSchedaDocx() {
       try {
         const record = getFormData();
@@ -1533,6 +1518,7 @@
       }
     }
 
+    // Esportazione singola scheda dall'archivio: SENZA riassunto iniziale (includeCover = false)
     async function exportSingleTreeDocx(id) {
       try {
         const t = trees.find(item => item.id === id);
@@ -1550,6 +1536,7 @@
       }
     }
 
+    // Esportazione completa archivio (fino a 100+ alberi): CON riassunto iniziale (includeCover = true)
     async function exportAllArchiveDocx() {
       if (trees.length === 0) {
         showToast('Nessun albero in archivio da esportare');
