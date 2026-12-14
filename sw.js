@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vta-censimento-cache-v7';
+const CACHE_NAME = 'vta-censimento-cache-v8';
 const CORE_ASSETS = [
   '/',
   '/index.html',
