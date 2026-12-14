@@ -72,7 +72,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- HEADER -->
+  <!-- HEADER OTTIMIZZATO PER IPHONE 15 -->
   <header class="bg-[#1b4332] text-white shadow-md sticky top-0 z-30 safe-top-header">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -91,17 +91,20 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-        <label id="templateBtnLabel" title="Sostituisci il template .docx incorporato" class="cursor-pointer flex items-center justify-center gap-1 text-xs bg-[#2d6a4f] hover:bg-[#40916c] text-white px-2.5 py-2 rounded-lg border border-[#52b788]/30 transition">
+        <!-- Pulsante Template Word -->
+        <label id="templateBtnLabel" title="Sostituisci il template .docx" class="cursor-pointer flex items-center justify-center gap-1 text-xs bg-[#2d6a4f] hover:bg-[#40916c] text-white px-2.5 py-2 rounded-lg border border-[#52b788]/30 transition">
           <i data-lucide="file-check-2" class="w-4 h-4 text-[#b7e4c7] shrink-0"></i>
           <span class="hidden md:inline" id="templateStatusText">Template VTA ✓</span>
           <input type="file" accept=".docx" class="hidden" onchange="handleTemplateUpload(event)" />
         </label>
 
+        <!-- Pulsante API Key Gemini -->
         <button type="button" onclick="openApiKeyModal()" title="Chiave Gemini API" class="flex items-center justify-center gap-1 text-xs bg-[#2d6a4f] hover:bg-[#40916c] text-white px-2.5 py-2 rounded-lg border border-[#52b788]/30 transition">
           <i data-lucide="key" class="w-4 h-4 text-[#b7e4c7] shrink-0"></i>
           <span class="hidden sm:inline" id="apiKeyStatusText">Gemini API</span>
         </button>
 
+        <!-- Tasto Nuova Scheda -->
         <button type="button" onclick="resetForm()" class="flex items-center justify-center gap-1 text-xs font-semibold bg-white text-[#1b4332] hover:bg-[#b7e4c7] px-2.5 sm:px-3.5 py-2 rounded-lg shadow-sm transition whitespace-nowrap">
           <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i>
           <span>Nuova</span>
@@ -362,4 +365,2225 @@
                   <i data-lucide="image" class="w-3.5 h-3.5"></i>
                   <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 2)" />
                 </label>
-                <button type="button" onclick="clearPhoto(2)" title="Rimuovi" class="bg-red-50 hover:bg-red-100 text-red-70
+                <button type="button" onclick="clearPhoto(2)" title="Rimuovi" class="bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold py-2 px-2.5 rounded-lg">✕</button>
+              </div>
+            </div>
+
+            <!-- Slot 3 -->
+            <div class="border border-dashed border-slate-300 rounded-xl p-3 text-center bg-slate-50 flex flex-col justify-between">
+              <span class="text-xs font-semibold text-slate-700 mb-2">Foto 3 · Particolari 2 (foto_part2)</span>
+              <div id="preview-foto3" class="h-36 bg-white rounded-lg border border-slate-200 flex items-center justify-center overflow-hidden mb-2">
+                <span class="text-xs text-slate-400">Nessuna foto</span>
+              </div>
+              <div class="flex gap-1.5">
+                <label class="flex-1 cursor-pointer bg-[#1b4332] hover:bg-[#2d6a4f] text-white text-xs font-semibold py-2 px-2 rounded-lg transition inline-flex items-center justify-center gap-1">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                  <span>Scatta foto</span>
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, 3)" />
+                </label>
+                <label title="Scegli da Galleria" class="cursor-pointer bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium py-2 px-2.5 rounded-lg transition inline-flex items-center justify-center">
+                  <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                  <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 3)" />
+                </label>
+                <button type="button" onclick="clearPhoto(3)" title="Rimuovi" class="bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold py-2 px-2.5 rounded-lg">✕</button>
+              </div>
+            </div>
+
+            <!-- Slot 4 -->
+            <div class="border border-dashed border-slate-300 rounded-xl p-3 text-center bg-slate-50 flex flex-col justify-between">
+              <span class="text-xs font-semibold text-slate-700 mb-2">Foto 4 · Inclinazione / Dettaglio</span>
+              <div id="preview-foto4" class="h-36 bg-white rounded-lg border border-slate-200 flex items-center justify-center overflow-hidden mb-2">
+                <span class="text-xs text-slate-400">Nessuna foto</span>
+              </div>
+              <div class="flex gap-1.5">
+                <label class="flex-1 cursor-pointer bg-[#1b4332] hover:bg-[#2d6a4f] text-white text-xs font-semibold py-2 px-2 rounded-lg transition inline-flex items-center justify-center gap-1">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                  <span>Scatta foto</span>
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, 4)" />
+                </label>
+                <label title="Scegli da Galleria" class="cursor-pointer bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium py-2 px-2.5 rounded-lg transition inline-flex items-center justify-center">
+                  <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                  <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 4)" />
+                </label>
+                <button type="button" onclick="clearPhoto(4)" title="Rimuovi" class="bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold py-2 px-2.5 rounded-lg">✕</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTION BAR -->
+        <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="exportCurrentSchedaPDF()" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-red-50 text-red-700 border border-red-300 font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl shadow-sm transition">
+            <i data-lucide="file-down" class="w-4 h-4"></i>
+            Esporta Scheda VTA (.pdf)
+          </button>
+          <button type="button" onclick="exportCurrentSchedaDocx()" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-[#1b4332] border border-[#2d6a4f] font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl shadow-sm transition">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            Esporta Template Word (.docx)
+          </button>
+          <button type="submit" class="inline-flex items-center justify-center gap-2 bg-[#1b4332] hover:bg-[#2d6a4f] text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            Salva Scheda nell'Archivio
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: ARCHIVIO ALBERI                     -->
+    <!-- ========================================== -->
+    <section id="view-archivio" class="hidden space-y-5">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#1b4332]">Archivio Alberi Censiti</h2>
+            <p class="text-xs text-slate-500">Fino a 100+ schede VTA salvate in locale (IndexedDB) con riassunto riepilogativo nell'export completo.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportAllArchivePDF()" class="inline-flex items-center gap-1.5 bg-red-700 hover:bg-red-800 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              Esporta Tutto in PDF
+            </button>
+            <button type="button" onclick="exportAllArchiveDocx()" class="inline-flex items-center gap-1.5 bg-[#1b4332] hover:bg-[#2d6a4f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+              <i data-lucide="files" class="w-4 h-4"></i>
+              Esporta Tutto in Word
+            </button>
+            <button type="button" onclick="exportArchiveJSON()" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Backup JSON
+            </button>
+            <label class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium px-3 py-2 rounded-lg cursor-pointer transition">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              Ripristina JSON
+              <input type="file" accept=".json" class="hidden" onchange="importArchiveJSON(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-[#e8f3ee] text-[#1b4332] text-xs uppercase">
+                <th class="py-3 px-3 rounded-tl-lg">N°</th>
+                <th class="py-3 px-3">Specie</th>
+                <th class="py-3 px-3">Ubicazione</th>
+                <th class="py-3 px-3">Circ. (cm)</th>
+                <th class="py-3 px-3">H (m)</th>
+                <th class="py-3 px-3">C.P.C.</th>
+                <th class="py-3 px-3">Rivedibilità</th>
+                <th class="py-3 px-3 text-right rounded-tr-lg">Azioni</th>
+              </tr>
+            </thead>
+            <tbody id="archiveTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: ORTOFOTO GPS & TAVOLA A3 VERTICALE  -->
+    <!-- ========================================== -->
+    <section id="view-mappa" class="hidden space-y-5">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#1b4332]">Ortofoto GPS &amp; Tavola UNI A3 Verticale</h2>
+            <p class="text-xs text-slate-500">Visualizzazione satellitare degli esemplari censiti per classe C.P.C. ed esportazione tavola tecnica A3.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="centerMapOnTrees()" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition">
+              <i data-lucide="maximize-2" class="w-4 h-4"></i>
+              Centra Alberi
+            </button>
+            <button type="button" onclick="exportA3VerticalWord()" class="inline-flex items-center gap-1.5 bg-[#2d6a4f] hover:bg-[#1b4332] text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition">
+              <i data-lucide="file-text" class="w-4 h-4"></i>
+              Tavola A3 Word (.docx)
+            </button>
+            <button type="button" onclick="exportA3VerticalPDF()" class="inline-flex items-center gap-1.5 bg-[#1b4332] hover:bg-[#081c15] text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              Tavola A3 PDF
+            </button>
+          </div>
+        </div>
+
+        <div id="mapContainer" class="relative border border-slate-300 rounded-xl overflow-hidden">
+          <div id="map"></div>
+          <div class="bg-white/95 backdrop-blur-sm border-t border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span class="font-bold text-[#1b4332] uppercase tracking-wider">Legenda Classi C.P.C.:</span>
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#16a34a] inline-block border border-white shadow"></span> <strong>A</strong> (Trascurabile)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#2563eb] inline-block border border-white shadow"></span> <strong>B</strong> (Bassa)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#eab308] inline-block border border-white shadow"></span> <strong>C</strong> (Moderata)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#f97316] inline-block border border-white shadow"></span> <strong>C/D</strong> (Elevata)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#dc2626] inline-block border border-white shadow"></span> <strong>D</strong> (Estrema)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL RILEVAMENTO INCLINAZIONE             -->
+  <!-- ========================================== -->
+  <div id="inclinometerModal" class="hidden fixed inset-0 bg-black z-50 flex flex-col justify-between">
+    <div class="bg-black/80 text-white px-4 py-3 flex items-center justify-between safe-top-header z-10 border-b border-white/15">
+      <div>
+        <h3 class="text-sm font-bold text-[#b7e4c7]">Inclinometro &amp; Bussola VTA</h3>
+        <p class="text-[11px] text-slate-300">Allinea il fusto con la linea rossa mobile o inclina l'iPhone</p>
+      </div>
+      <button type="button" onclick="closeInclinometerModal()" class="bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
+        Chiudi ✕
+      </button>
+    </div>
+
+    <div class="relative flex-1 bg-slate-950 overflow-hidden flex items-center justify-center">
+      <video id="inclCameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+
+      <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+        <div class="w-64 h-64 rounded-full border border-white/30 flex items-center justify-center relative">
+          <span class="absolute -top-5 text-[10px] font-bold text-emerald-300 bg-black/60 px-1.5 rounded">0° VERTICALE</span>
+          <span class="absolute -left-8 text-[10px] text-white/70">-45°</span>
+          <span class="absolute -right-8 text-[10px] text-white/70">+45°</span>
+        </div>
+
+        <div class="absolute top-0 bottom-0 w-0.5 bg-emerald-400/90 shadow-[0_0_8px_rgba(52,211,153,0.9)]"></div>
+
+        <div id="inclMobileLine" class="absolute h-[85%] w-1 bg-red-500 rounded-full shadow-[0_0_10px_rgba(239,68,68,0.95)] origin-center transition-transform duration-75" style="transform: rotate(0deg);">
+          <div class="w-3.5 h-3.5 rounded-full bg-red-500 border-2 border-white -ml-[5px] mt-4"></div>
+          <div class="w-3.5 h-3.5 rounded-full bg-red-500 border-2 border-white -ml-[5px] absolute bottom-4"></div>
+        </div>
+      </div>
+
+      <div class="absolute top-3 left-3 right-3 flex justify-between items-start gap-2 pointer-events-none">
+        <div class="bg-black/80 backdrop-blur-md border border-white/20 rounded-xl px-3.5 py-2 text-white space-y-0.5">
+          <div id="inclCamDir" class="text-[10px] font-medium uppercase tracking-wider text-slate-300">Camera punta: Nord (0°)</div>
+          <div id="inclReadoutDeg" class="text-xl sm:text-2xl font-extrabold text-amber-400">0° (Verticale)</div>
+          <div id="inclReadoutDir" class="text-xs font-bold text-emerald-300">Inclinazione pianta: Verticale</div>
+        </div>
+        <button type="button" id="btnEnableSensors" onclick="requestIosMotionPermission()" class="pointer-events-auto bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3 py-2 rounded-xl shadow-lg">
+          Attiva Sensori iPhone
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-slate-900 text-white px-4 py-3.5 space-y-3 border-t border-white/15 safe-bottom-pad z-10">
+      <div class="flex items-center gap-3">
+        <span class="text-[11px] font-semibold text-slate-300 shrink-0">Regola linea:</span>
+        <input type="range" id="inclManualSlider" min="-45" max="45" step="1" value="0" oninput="onManualSliderChange(this.value)" class="flex-1 accent-red-500" />
+        <button type="button" onclick="toggleSensorLock()" id="btnLockSensor" class="text-[11px] bg-white/15 px-2.5 py-1 rounded-lg font-medium shrink-0">
+          Sensore: Auto
+        </button>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="captureInclinationAndSave()" class="flex-1 bg-[#2d6a4f] hover:bg-[#40916c] text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl shadow-lg flex items-center justify-center gap-2">
+          <i data-lucide="check-circle" class="w-4 h-4 text-[#b7e4c7]"></i>
+          <span>Conferma e Riporta in Scheda + Foto 4</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL API KEY GEMINI -->
+  <div id="apiKeyModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#1b4332] flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-5 h-5 text-[#2d6a4f]"></i>
+          Configurazione Chiave Gemini API
+        </h3>
+        <button type="button" onclick="closeApiKeyModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Inserisci la tua chiave API di <strong>Google AI Studio</strong> (inizia con <code>AIzaSy...</code>) per abilitare la revisione tecnica automatizzata dei campi <em>Osservazioni Chioma, Fusto e Colletto/Zona Rw</em>.
+      </p>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Gemini API Key</label>
+        <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-[#2d6a4f]" />
+      </div>
+      <div id="apiTestResult" class="hidden text-xs p-2.5 rounded-lg"></div>
+      <div class="flex flex-wrap justify-between gap-2 pt-2">
+        <button type="button" onclick="testGeminiConnection()" id="btnTestGemini" class="px-3 py-2 text-xs font-semibold bg-[#e8f3ee] hover:bg-[#d1e7dd] text-[#1b4332] rounded-lg border border-[#b7e4c7]">
+          Testa Connessione
+        </button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Annulla</button>
+          <button type="button" onclick="saveApiKey()" class="px-4 py-2 text-xs font-semibold bg-[#1b4332] hover:bg-[#2d6a4f] text-white rounded-lg">Salva Chiave</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 left-5 sm:left-auto bg-[#1b4332] text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg transform translate-y-24 opacity-0 transition-all duration-300 z-50 flex items-center gap-2 max-w-md">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#b7e4c7] shrink-0"></i>
+    <span id="toastMsg">Operazione completata</span>
+  </div>
+
+  <script>
+    // ==========================================
+    // INDEXEDDB STORAGE (100+ SCHEDE VTA CON FOTO)
+    // ==========================================
+    const DB_NAME = 'VtaCensimentoDB';
+    const DB_VERSION = 1;
+    const STORE_TREES = 'trees';
+    const STORE_META = 'meta';
+
+    let trees = [];
+    let currentPhotos = { 1: '', 2: '', 3: '', 4: '' };
+    let map = null;
+    let markersLayer = null;
+
+    function openVtaDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB non supportato'));
+          return;
+        }
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_TREES)) {
+            db.createObjectStore(STORE_TREES, { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains(STORE_META)) {
+            db.createObjectStore(STORE_META, { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadAllTreesFromDb() {
+      try {
+        const db = await openVtaDb();
+        const existing = await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_TREES, 'readonly');
+          const req = tx.objectStore(STORE_TREES).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+
+        // Migrazione automatica da localStorage se presente
+        const legacyRaw = localStorage.getItem('vta_trees_v2');
+        if (legacyRaw) {
+          try {
+            const legacyList = JSON.parse(legacyRaw);
+            if (Array.isArray(legacyList) && legacyList.length > 0) {
+              const mapById = new Map(existing.map(item => [item.id, item]));
+              for (const item of legacyList) {
+                if (item && item.id && !mapById.has(item.id)) {
+                  mapById.set(item.id, item);
+                }
+              }
+              const merged = Array.from(mapById.values());
+              await saveAllTreesToDb(merged);
+              localStorage.removeItem('vta_trees_v2');
+              return merged;
+            }
+          } catch (e) {
+            console.warn('Migrazione localStorage ignorata:', e);
+          }
+        }
+        return existing;
+      } catch (err) {
+        console.warn('Fallback su localStorage:', err);
+        try {
+          return JSON.parse(localStorage.getItem('vta_trees_v2') || '[]');
+        } catch {
+          return [];
+        }
+      }
+    }
+
+    async function saveTreeToDb(record) {
+      try {
+        const db = await openVtaDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_TREES, 'readwrite');
+          tx.objectStore(STORE_TREES).put(record);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        console.warn('Fallback salvataggio localStorage:', err);
+        localStorage.setItem('vta_trees_v2', JSON.stringify(trees));
+      }
+    }
+
+    async function deleteTreeFromDb(id) {
+      try {
+        const db = await openVtaDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_TREES, 'readwrite');
+          tx.objectStore(STORE_TREES).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        localStorage.setItem('vta_trees_v2', JSON.stringify(trees));
+      }
+    }
+
+    async function saveAllTreesToDb(list) {
+      try {
+        const db = await openVtaDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_TREES, 'readwrite');
+          const store = tx.objectStore(STORE_TREES);
+          store.clear();
+          for (const item of list) {
+            store.put(item);
+          }
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        localStorage.setItem('vta_trees_v2', JSON.stringify(list));
+      }
+    }
+
+    async function setMetaDb(key, value) {
+      try {
+        const db = await openVtaDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_META, 'readwrite');
+          tx.objectStore(STORE_META).put({ key, value });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch {
+        localStorage.setItem(key, value);
+      }
+    }
+
+    async function getMetaDb(key) {
+      try {
+        const db = await openVtaDb();
+        const res = await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_META, 'readonly');
+          const req = tx.objectStore(STORE_META).get(key);
+          req.onsuccess = () => resolve(req.result ? req.result.value : null);
+          req.onerror = () => reject(req.error);
+        });
+        return res || localStorage.getItem(key);
+      } catch {
+        return localStorage.getItem(key);
+      }
+    }
+
+    function downloadBlobSafe(blob, filename) {
+      try {
+        if (typeof saveAs === 'function') {
+          saveAs(blob, filename);
+          return;
+        }
+      } catch (e) {
+        console.warn('saveAs fallback:', e);
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1500);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      lucide.createIcons();
+      document.getElementById('data').valueAsDate = new Date();
+      updateApiKeyBadge();
+      trees = await loadAllTreesFromDb();
+      trees.sort((a, b) => String(a.albero_n || '').localeCompare(String(b.albero_n || ''), undefined, { numeric: true }));
+      renderArchive();
+      await updateTemplateBadge();
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 4200);
+    }
+
+    function switchTab(tab) {
+      ['scheda', 'archivio', 'mappa'].forEach(t => {
+        document.getElementById('view-' + t).classList.add('hidden');
+        document.getElementById('tab-btn-' + t).classList.remove('tab-active');
+      });
+      document.getElementById('view-' + tab).classList.remove('hidden');
+      document.getElementById('tab-btn-' + tab).classList.add('tab-active');
+
+      if (tab === 'archivio') {
+        renderArchive();
+      } else if (tab === 'mappa') {
+        initOrUpdateMap();
+      }
+    }
+
+    // ==========================================
+    // DUPLICA INTESTAZIONE +1 ALBERO
+    // ==========================================
+    function incrementTreeNumberString(val) {
+      const s = String(val || '').trim();
+      if (!s) return '001';
+      const match = s.match(/^(.*?)(\d+)([^\d]*)$/);
+      if (match) {
+        const prefix = match[1];
+        const numStr = match[2];
+        const suffix = match[3];
+        const nextNum = (parseInt(numStr, 10) + 1).toString().padStart(numStr.length, '0');
+        return `${prefix}${nextNum}${suffix}`;
+      }
+      return s + '_2';
+    }
+
+    function duplicateHeaderNextTree() {
+      const currentAlbero = document.getElementById('albero_n').value;
+      const committente = document.getElementById('committente').value;
+      const operatore = document.getElementById('operatore').value;
+      const ubicazione = document.getElementById('ubicazione').value;
+      const citta = document.getElementById('citta').value;
+      const dataRil = document.getElementById('data').value;
+
+      const nextAlbero = incrementTreeNumberString(currentAlbero);
+
+      document.getElementById('vtaForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('albero_n').value = nextAlbero;
+      document.getElementById('data').value = dataRil || new Date().toISOString().slice(0, 10);
+      document.getElementById('committente').value = committente;
+      document.getElementById('operatore').value = operatore;
+      document.getElementById('ubicazione').value = ubicazione;
+      document.getElementById('citta').value = citta;
+
+      currentPhotos = { 1: '', 2: '', 3: '', 4: '' };
+      [1, 2, 3, 4].forEach(s => renderPhotoPreview(s, ''));
+      updateRivedibilitaStyle();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`Pronta scheda per Albero N° ${nextAlbero} con intestazione copiata`);
+    }
+
+    function updateRivedibilitaStyle() {
+      const sel = document.getElementById('rivedibilita');
+      if (sel.value === 'ABBATTIMENTO') {
+        sel.classList.add('abbattimento-selected');
+      } else {
+        sel.classList.remove('abbattimento-selected');
+      }
+    }
+
+    // ==========================================
+    // INCLINOMETRO & BUSSOLA FOTOCAMERA
+    // ==========================================
+    let inclStream = null;
+    let inclAngleDeg = 0;
+    let cameraHeadingDeg = 0;
+    let inclSensorLocked = false;
+    let inclSensorActive = false;
+
+    function headingToCardinal(deg) {
+      const dirs = [
+        'Nord', 'Nord-Est', 'Est', 'Sud-Est',
+        'Sud', 'Sud-Ovest', 'Ovest', 'Nord-Ovest'
+      ];
+      const norm = ((deg % 360) + 360) % 360;
+      const idx = Math.round(norm / 45) % 8;
+      return dirs[idx];
+    }
+
+    function formatInclinationDegrees(deg) {
+      const absVal = Math.abs(deg);
+      if (absVal < 0.7) return 0;
+      const rounded = Math.round(absVal);
+      return rounded === 0 ? 1 : rounded;
+    }
+
+    function computeTreeLeanAzimuth() {
+      const camAz = ((cameraHeadingDeg % 360) + 360) % 360;
+      if (inclAngleDeg > 0.7) {
+        return (camAz + 90) % 360;
+      } else if (inclAngleDeg < -0.7) {
+        return (camAz + 270) % 360;
+      }
+      return camAz;
+    }
+
+    function updateInclinometerUI() {
+      const displayDeg = formatInclinationDegrees(inclAngleDeg);
+      const camAz = Math.round(((cameraHeadingDeg % 360) + 360) % 360);
+      const camCardinal = headingToCardinal(camAz);
+
+      const leanAz = Math.round(computeTreeLeanAzimuth());
+      const leanCardinal = headingToCardinal(leanAz);
+      const sideLabel = inclAngleDeg > 0.7 ? 'DX' : (inclAngleDeg < -0.7 ? 'SX' : 'Asse');
+
+      const lineEl = document.getElementById('inclMobileLine');
+      const sliderEl = document.getElementById('inclManualSlider');
+      const degEl = document.getElementById('inclReadoutDeg');
+      const dirEl = document.getElementById('inclReadoutDir');
+      const camEl = document.getElementById('inclCamDir');
+
+      if (lineEl) lineEl.style.transform = `rotate(${inclAngleDeg}deg)`;
+      if (sliderEl && document.activeElement !== sliderEl) {
+        sliderEl.value = Math.round(inclAngleDeg);
+      }
+      if (camEl) camEl.textContent = `Camera punta: ${camCardinal} (${camAz}°)`;
+      if (degEl) degEl.textContent = displayDeg === 0 ? '0° (Verticale)' : `${displayDeg}° (${sideLabel})`;
+      if (dirEl) {
+        dirEl.textContent = displayDeg === 0
+          ? 'Inclinazione pianta: Verticale (0°)'
+          : `Inclinazione pianta verso: ${leanCardinal} (${leanAz}°)`;
+      }
+    }
+
+    function handleDeviceMotion(event) {
+      if (inclSensorLocked) return;
+      const acc = event.accelerationIncludingGravity;
+      if (!acc || acc.x === null || acc.y === null) return;
+      const rawRad = Math.atan2(acc.x, -acc.y);
+      let deg = (rawRad * 180) / Math.PI;
+      if (deg > 90) deg = 180 - deg;
+      if (deg < -90) deg = -180 - deg;
+      inclAngleDeg = Math.max(-45, Math.min(45, deg));
+      inclSensorActive = true;
+      updateInclinometerUI();
+    }
+
+    function handleDeviceOrientation(event) {
+      if (typeof event.webkitCompassHeading === 'number' && !isNaN(event.webkitCompassHeading)) {
+        cameraHeadingDeg = event.webkitCompassHeading;
+      } else if (typeof event.alpha === 'number' && event.alpha !== null) {
+        cameraHeadingDeg = (360 - event.alpha) % 360;
+      }
+      if (!inclSensorActive && !inclSensorLocked && typeof event.gamma === 'number' && event.gamma !== null) {
+        const gammaDeg = Math.max(-45, Math.min(45, event.gamma));
+        inclAngleDeg = gammaDeg;
+      }
+      updateInclinometerUI();
+    }
+
+    function startSensorListeners() {
+      window.addEventListener('devicemotion', handleDeviceMotion, true);
+      window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+      window.addEventListener('deviceorientationabsolute', handleDeviceOrientation, true);
+    }
+
+    function stopSensorListeners() {
+      window.removeEventListener('devicemotion', handleDeviceMotion, true);
+      window.removeEventListener('deviceorientation', handleDeviceOrientation, true);
+      window.removeEventListener('deviceorientationabsolute', handleDeviceOrientation, true);
+    }
+
+    async function requestIosMotionPermission() {
+      const btn = document.getElementById('btnEnableSensors');
+      try {
+        let granted = true;
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          const resOri = await DeviceOrientationEvent.requestPermission();
+          if (resOri !== 'granted') granted = false;
+        }
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          const resMot = await DeviceMotionEvent.requestPermission();
+          if (resMot !== 'granted') granted = false;
+        }
+        if (granted) {
+          startSensorListeners();
+          if (btn) btn.classList.add('hidden');
+          showToast('Sensori inclinometro e bussola iPhone attivati!');
+        } else {
+          showToast('Permesso sensori negato: usa lo slider manuale in basso');
+        }
+      } catch (err) {
+        console.warn('Permesso sensori:', err);
+        startSensorListeners();
+        if (btn) btn.classList.add('hidden');
+      }
+    }
+
+    function onManualSliderChange(val) {
+      inclSensorLocked = true;
+      document.getElementById('btnLockSensor').textContent = 'Sensore: Manuale';
+      inclAngleDeg = parseFloat(val) || 0;
+      updateInclinometerUI();
+    }
+
+    function toggleSensorLock() {
+      inclSensorLocked = !inclSensorLocked;
+      document.getElementById('btnLockSensor').textContent = inclSensorLocked ? 'Sensore: Manuale' : 'Sensore: Auto';
+    }
+
+    async function openInclinometerModal() {
+      const modal = document.getElementById('inclinometerModal');
+      modal.classList.remove('hidden');
+      inclAngleDeg = 0;
+      inclSensorLocked = false;
+      inclSensorActive = false;
+      document.getElementById('inclManualSlider').value = 0;
+      document.getElementById('btnLockSensor').textContent = 'Sensore: Auto';
+      updateInclinometerUI();
+
+      const needsIosPermission =
+        (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') ||
+        (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function');
+
+      const btnSensors = document.getElementById('btnEnableSensors');
+      if (needsIosPermission) {
+        btnSensors.classList.remove('hidden');
+      } else {
+        btnSensors.classList.add('hidden');
+        startSensorListeners();
+      }
+
+      try {
+        inclStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        const video = document.getElementById('inclCameraVideo');
+        video.srcObject = inclStream;
+        await video.play();
+      } catch (err) {
+        console.warn('Camera non disponibile:', err);
+        showToast('Fotocamera non accessibile: puoi comunque impostare i gradi manualmente');
+      }
+    }
+
+    function closeInclinometerModal() {
+      stopSensorListeners();
+      if (inclStream) {
+        inclStream.getTracks().forEach(t => t.stop());
+        inclStream = null;
+      }
+      document.getElementById('inclinometerModal').classList.add('hidden');
+    }
+
+    function captureInclinationAndSave() {
+      const video = document.getElementById('inclCameraVideo');
+      const displayDeg = formatInclinationDegrees(inclAngleDeg);
+      const leanAz = Math.round(computeTreeLeanAzimuth());
+      const leanCardinal = headingToCardinal(leanAz);
+
+      const textResult = displayDeg === 0
+        ? '0° (Verticale)'
+        : `${displayDeg}° ${leanCardinal} (${leanAz}°)`;
+
+      document.getElementById('inclinazione').value = textResult;
+
+      const canvas = document.createElement('canvas');
+      const w = video.videoWidth || 720;
+      const h = video.videoHeight || 960;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      if (video.readyState >= 2) {
+        ctx.drawImage(video, 0, 0, w, h);
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      const cx = w / 2;
+      const cy = h / 2;
+
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = Math.max(3, w * 0.005);
+      ctx.setLineDash([12, 8]);
+      ctx.beginPath();
+      ctx.moveTo(cx, 0);
+      ctx.lineTo(cx, h);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((inclAngleDeg * Math.PI) / 180);
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = Math.max(4, w * 0.007);
+      ctx.beginPath();
+      ctx.moveTo(0, -h * 0.42);
+      ctx.lineTo(0, h * 0.42);
+      ctx.stroke();
+      ctx.restore();
+
+      const bannerH = Math.max(64, h * 0.09);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+      ctx.fillRect(0, h - bannerH, w, bannerH);
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = `bold ${Math.round(bannerH * 0.42)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`Inclinazione rilevata: ${textResult}`, cx, h - bannerH * 0.34);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      currentPhotos[4] = dataUrl;
+      renderPhotoPreview(4, dataUrl);
+
+      closeInclinometerModal();
+      showToast(`Inclinazione "${textResult}" riportata e salvata in Foto 4!`);
+    }
+
+    // ==========================================
+    // COPERTINA RIASSUNTIVA CENSIMENTO VTA
+    // ==========================================
+    function computeVtaSummaryStats(treeList) {
+      const counts = { 'A': 0, 'B': 0, 'C': 0, 'C/D': 0, 'D': 0, 'ND': 0 };
+      let abbattimenti = 0;
+      for (const t of treeList) {
+        const c = (t.cpc || '').trim();
+        if (counts.hasOwnProperty(c)) counts[c]++;
+        else counts['ND']++;
+        if (t.rivedibilita === 'ABBATTIMENTO') abbattimenti++;
+      }
+      const first = treeList[0] || {};
+      const committente = first.committente || 'Non specificato';
+      const operatore = first.operatore || 'Dott. Per. Agr. Fabio Bettini';
+      const ubicazione = first.ubicazione || '-';
+      const citta = first.citta || '-';
+      const dates = treeList.map(t => t.data).filter(Boolean).sort();
+      const periodo = dates.length > 1 && dates[0] !== dates[dates.length - 1]
+        ? `Dal ${dates[0]} al ${dates[dates.length - 1]}`
+        : (dates[0] || new Date().toISOString().slice(0, 10));
+
+      return { total: treeList.length, counts, abbattimenti, committente, operatore, ubicazione, citta, periodo };
+    }
+
+    function buildWordCoverPageXml(treeList) {
+      const stats = computeVtaSummaryStats(treeList);
+      const borderXml = `
+        <w:tcBorders>
+          <w:top w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+          <w:left w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+          <w:bottom w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+          <w:right w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+        </w:tcBorders>`;
+
+      const summaryRowsXml = treeList.map((t, idx) => {
+        const fill = idx % 2 === 1 ? 'F4F7F5' : 'FFFFFF';
+        const rivColor = t.rivedibilita === 'ABBATTIMENTO' ? 'B91C1C' : '1E293B';
+        const rivBold = t.rivedibilita === 'ABBATTIMENTO' ? '<w:b/>' : '';
+        return `
+        <w:tr>
+          <w:tc><w:tcPr><w:tcW w:w="900" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>${borderXml}</w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="18"/></w:rPr><w:t>${escapeXml(t.albero_n || '-')}</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="3200" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>${borderXml}</w:tcPr><w:p><w:r><w:rPr><w:i/><w:sz w:val="18"/></w:rPr><w:t>${escapeXml(t.specie || '-')}</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="1200" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>${borderXml}</w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:t>${escapeXml(t.circ_fusto ? t.circ_fusto + ' cm' : '-')}</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="1000" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>${borderXml}</w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:t>${escapeXml(t.h_albero ? t.h_albero + ' m' : '-')}</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="1200" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>${borderXml}</w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="18"/></w:rPr><w:t>${escapeXml(t.cpc || '-')}</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="2138" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>${borderXml}</w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr>${rivBold}<w:color w:val="${rivColor}"/><w:sz w:val="18"/></w:rPr><w:t>${escapeXml(t.rivedibilita || '-')}</w:t></w:r></w:p></w:tc>
+        </w:tr>`;
+      }).join('');
+
+      return `
+      <w:tbl>
+        <w:tblPr><w:tblW w:w="9638" w:type="dxa"/></w:tblPr>
+        <w:tr>
+          <w:tc>
+            <w:tcPr><w:tcW w:w="9638" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="1B4332"/></w:tcPr>
+            <w:p><w:pPr><w:spacing w:before="140" w:after="60"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="32"/></w:rPr><w:t>RELAZIONE DI CENSIMENTO ARBOREO E VALUTAZIONE V.T.A.</w:t></w:r></w:p>
+            <w:p><w:pPr><w:spacing w:before="0" w:after="140"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:color w:val="B7E4C7"/><w:sz w:val="20"/></w:rPr><w:t>Visual Tree Assessment · Schede Tecniche di Rilievo e Stabilità</w:t></w:r></w:p>
+          </w:tc>
+        </w:tr>
+      </w:tbl>
+      <w:p><w:pPr><w:spacing w:before="120" w:after="80"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="1B4332"/><w:sz w:val="22"/></w:rPr><w:t>DATI GENERALI DEL RILIEVO</w:t></w:r></w:p>
+      <w:tbl>
+        <w:tblPr><w:tblW w:w="9638" w:type="dxa"/></w:tblPr>
+        <w:tr>
+          <w:tc><w:tcPr><w:tcW w:w="2800" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="E8F3EE"/>${borderXml}</w:tcPr><w:p><w:r><w:rPr><w:b/><w:sz w:val="19"/></w:rPr><w:t>Committente:</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="6838" w:type="dxa"/>${borderXml}</w:tcPr><w:p><w:r><w:rPr><w:sz w:val="19"/></w:rPr><w:t>${escapeXml(stats.committente)}</w:t></w:r></w:p></w:tc>
+        </w:tr>
+        <w:tr>
+          <w:tc><w:tcPr><w:tcW w:w="2800" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="E8F3EE"/>${borderXml}</w:tcPr><w:p><w:r><w:rPr><w:b/><w:sz w:val="19"/></w:rPr><w:t>Località / Area di rilievo:</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="6838" w:type="dxa"/>${borderXml}</w:tcPr><w:p><w:r><w:rPr><w:sz w:val="19"/></w:rPr><w:t>${escapeXml(stats.ubicazione + ' - ' + stats.citta)}</w:t></w:r></w:p></w:tc>
+        </w:tr>
+        <w:tr>
+          <w:tc><w:tcPr><w:tcW w:w="2800" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="E8F3EE"/>${borderXml}</w:tcPr><w:p><w:r><w:rPr><w:b/><w:sz w:val="19"/></w:rPr><w:t>Tecnico Rilevatore:</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="6838" w:type="dxa"/>${borderXml}</w:tcPr><w:p><w:r><w:rPr><w:sz w:val="19"/></w:rPr><w:t>${escapeXml(stats.operatore)}</w:t></w:r></w:p></w:tc>
+        </w:tr>
+        <w:tr>
+          <w:tc><w:tcPr><w:tcW w:w="2800" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="E8F3EE"/>${borderXml}</w:tcPr><w:p><w:r><w:rPr><w:b/><w:sz w:val="19"/></w:rPr><w:t>Data / Periodo Rilievo:</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="6838" w:type="dxa"/>${borderXml}</w:tcPr><w:p><w:r><w:rPr><w:sz w:val="19"/></w:rPr><w:t>${escapeXml(stats.periodo)}</w:t></w:r></w:p></w:tc>
+        </w:tr>
+        <w:tr>
+          <w:tc><w:tcPr><w:tcW w:w="2800" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="E8F3EE"/>${borderXml}</w:tcPr><w:p><w:r><w:rPr><w:b/><w:sz w:val="19"/></w:rPr><w:t>Totale Esemplari Censiti:</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="6838" w:type="dxa"/>${borderXml}</w:tcPr><w:p><w:r><w:rPr><w:b/><w:color w:val="1B4332"/><w:sz w:val="20"/></w:rPr><w:t>${stats.total} esemplari arborei</w:t></w:r></w:p></w:tc>
+        </w:tr>
+      </w:tbl>
+
+      <w:p><w:pPr><w:spacing w:before="160" w:after="80"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="1B4332"/><w:sz w:val="22"/></w:rPr><w:t>RIEPILOGO CLASSI DI PROPENSIONE AL CEDIMENTO (C.P.C.)</w:t></w:r></w:p>
+      <w:tbl>
+        <w:tblPr><w:tblW w:w="9638" w:type="dxa"/></w:tblPr>
+        <w:tr>
+          <w:tc><w:tcPr><w:tcW w:w="1606" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="16A34A"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/></w:rPr><w:t>Classe A: ${stats.counts['A']}</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="1606" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="2563EB"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/></w:rPr><w:t>Classe B: ${stats.counts['B']}</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="1606" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="EAB308"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/></w:rPr><w:t>Classe C: ${stats.counts['C']}</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="1606" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="F97316"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/></w:rPr><w:t>Classe C/D: ${stats.counts['C/D']}</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="1607" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="DC2626"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/></w:rPr><w:t>Classe D: ${stats.counts['D']}</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="1607" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="7F1D1D"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/></w:rPr><w:t>Abbatt.: ${stats.abbattimenti}</w:t></w:r></w:p></w:tc>
+        </w:tr>
+      </w:tbl>
+
+      <w:p><w:pPr><w:spacing w:before="160" w:after="80"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="1B4332"/><w:sz w:val="22"/></w:rPr><w:t>ELENCO SINTETICO DELLE SCHEDE ALLEGATE</w:t></w:r></w:p>
+      <w:tbl>
+        <w:tblPr><w:tblW w:w="9638" w:type="dxa"/></w:tblPr>
+        <w:tr>
+          <w:tc><w:tcPr><w:tcW w:w="900" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="1B4332"/>${borderXml}</w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/></w:rPr><w:t>N°</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="3200" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="1B4332"/>${borderXml}</w:tcPr><w:p><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/></w:rPr><w:t>Specie</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="1200" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="1B4332"/>${borderXml}</w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/></w:rPr><w:t>Circ.</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="1000" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="1B4332"/>${borderXml}</w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/></w:rPr><w:t>H (m)</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="1200" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="1B4332"/>${borderXml}</w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/></w:rPr><w:t>C.P.C.</w:t></w:r></w:p></w:tc>
+          <w:tc><w:tcPr><w:tcW w:w="2138" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="1B4332"/>${borderXml}</w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/></w:rPr><w:t>Rivedibilità</w:t></w:r></w:p></w:tc>
+        </w:tr>
+        ${summaryRowsXml}
+      </w:tbl>
+      <w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
+    }
+
+    // ==========================================
+    // COMPILAZIONE TEMPLATE WORD (.DOCX)
+    // ==========================================
+    async function handleTemplateUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        const base64 = e.target.result;
+        try {
+          await setMetaDb('vta_custom_docx_template_b64', base64);
+          await setMetaDb('vta_custom_docx_template_name', file.name);
+          await updateTemplateBadge();
+          showToast(`Nuovo template "${file.name}" salvato!`);
+        } catch (err) {
+          showToast('Errore nel salvataggio del template Word');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function updateTemplateBadge() {
+      const customTpl = await getMetaDb('vta_custom_docx_template_b64');
+      const statusEl = document.getElementById('templateStatusText');
+      if (statusEl) {
+        statusEl.textContent = customTpl ? 'Template Personalizzato ✓' : 'Template VTA ✓';
+      }
+    }
+
+    async function getTemplateArrayBuffer() {
+      const customB64 = await getMetaDb('vta_custom_docx_template_b64');
+      if (customB64 && customB64.includes(',')) {
+        return base64ToUint8Array(customB64);
+      }
+      const res = await fetch('/VTA_template_v2.docx');
+      if (!res.ok) {
+        throw new Error('Impossibile caricare /VTA_template_v2.docx dal server. Carica un template .docx dall\'intestazione.');
+      }
+      return await res.arrayBuffer();
+    }
+
+    function escapeXml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;')
+        .replace(/\r?\n/g, '</w:t><w:br/><w:t xml:space="preserve">');
+    }
+
+    function base64ToUint8Array(base64) {
+      const parts = base64.split(',');
+      const raw = window.atob(parts[1]);
+      const rawLength = raw.length;
+      const uInt8Array = new Uint8Array(rawLength);
+      for (let i = 0; i < rawLength; ++i) {
+        uInt8Array[i] = raw.charCodeAt(i);
+      }
+      return uInt8Array;
+    }
+
+    function buildWordDrawingXml(rId, widthPx, heightPx, imgIndex) {
+      const cx = Math.round(widthPx * 9525);
+      const cy = Math.round(heightPx * 9525);
+      return `<w:drawing>
+        <wp:inline distT="0" distB="0" distL="0" distR="0" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">
+          <wp:extent cx="${cx}" cy="${cy}"/>
+          <wp:effectExtent l="0" t="0" r="0" b="0"/>
+          <wp:docPr id="${100 + imgIndex}" name="Foto_${imgIndex}"/>
+          <wp:cNvGraphicFramePr>
+            <a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/>
+          </wp:cNvGraphicFramePr>
+          <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+            <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+              <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                <pic:nvPicPr>
+                  <pic:cNvPr id="${100 + imgIndex}" name="Foto_${imgIndex}.jpg"/>
+                  <pic:cNvPicPr/>
+                </pic:nvPicPr>
+                <pic:blipFill>
+                  <a:blip r:embed="${rId}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/>
+                  <a:stretch><a:fillRect/></a:stretch>
+                </pic:blipFill>
+                <pic:spPr>
+                  <a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>
+                  <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+                </pic:spPr>
+              </pic:pic>
+            </a:graphicData>
+          </a:graphic>
+        </wp:inline>
+      </w:drawing>`;
+    }
+
+    function getImageDimensions(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve({ w: img.width || 800, h: img.height || 600 });
+        img.onerror = () => resolve({ w: 800, h: 600 });
+        img.src = dataUrl;
+      });
+    }
+
+    // Normalizza i segnaposto {{...}} spezzati da Word (es. <w:proofErr> attorno a {{citta}})
+    function normalizeTemplatePlaceholders(xml) {
+      let cleaned = xml.replace(/<w:proofErr\b[^>]*\/>/g, '');
+      cleaned = cleaned.replace(/\{\{(?:<[^>]+>|\s)*([a-zA-Z0-9_ \/]+?)(?:<[^>]+>|\s)*\}\}/g, '{{$1}}');
+      return cleaned;
+    }
+
+    async function fillCustomTemplateForTrees(treeList, includeCover = false) {
+      const tplBytes = await getTemplateArrayBuffer();
+      const baseZip = await JSZip.loadAsync(tplBytes);
+      let baseDocXml = await baseZip.file('word/document.xml').async('string');
+      let relsXml = await baseZip.file('word/_rels/document.xml.rels').async('string');
+      let contentTypesXml = await baseZip.file('[Content_Types].xml').async('string');
+
+      if (!contentTypesXml.includes('Extension="jpeg"')) {
+        contentTypesXml = contentTypesXml.replace(
+          '</Types>',
+          '<Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="jpg" ContentType="image/jpeg"/></Types>'
+        );
+      }
+
+      baseDocXml = normalizeTemplatePlaceholders(baseDocXml);
+
+      const bodyStart = baseDocXml.indexOf('<w:body>') + 8;
+      const bodyEnd = baseDocXml.lastIndexOf('</w:body>');
+      const fullBody = baseDocXml.slice(bodyStart, bodyEnd);
+      const sectPrIdx = fullBody.lastIndexOf('<w:sectPr');
+      const templateBodyContent = sectPrIdx !== -1 ? fullBody.slice(0, sectPrIdx) : fullBody;
+      const sectPrXml = sectPrIdx !== -1 ? fullBody.slice(sectPrIdx) : '';
+
+      // Include la pagina di riassunto SOLO se includeCover === true (esportazione completa)
+      let combinedBodies = includeCover ? buildWordCoverPageXml(treeList) : '';
+      let imgCounter = 1;
+      let linkCounter = 1;
+
+      for (let tIdx = 0; tIdx < treeList.length; tIdx++) {
+        const t = treeList[tIdx];
+        let bodyChunk = templateBodyContent;
+
+        // 1. Coordinate GPS cliccabili verso Google Maps
+        const gpsStr = (t.gps || '').trim();
+        const coords = parseGpsCoords(gpsStr);
+        if (coords) {
+          const gmapsUrl = `https://www.google.com/maps?q=${coords[0]},${coords[1]}`;
+          const linkRelId = `rIdVtaGps${linkCounter++}`;
+          relsXml = relsXml.replace(
+            '</Relationships>',
+            `<Relationship Id="${linkRelId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${escapeXml(gmapsUrl)}" TargetMode="External"/></Relationships>`
+          );
+          const hyperlinkXml = `<w:hyperlink r:id="${linkRelId}" w:history="1"><w:r><w:rPr><w:rFonts w:ascii="Candara" w:hAnsi="Candara" w:cs="Candara"/><w:color w:val="1155CC"/><w:u w:val="single"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>${escapeXml(gpsStr)}</w:t></w:r></w:hyperlink>`;
+          bodyChunk = bodyChunk.replace(/<w:r\b(?:(?!<\/w:r>).)*\{\{gps\}\}(?:(?!<\/w:r>).)*<\/w:r>/g, hyperlinkXml);
+          bodyChunk = bodyChunk.split('{{gps}}').join(escapeXml(gpsStr));
+        } else {
+          bodyChunk = bodyChunk.split('{{gps}}').join(escapeXml(gpsStr || '-'));
+        }
+
+        // 2. Testi scheda
+        const rivedibilitaText = t.rivedibilita
+          ? (t.rivedibilita === 'ABBATTIMENTO' ? 'ABBATTIMENTO' : `Rivedibilità: ${t.rivedibilita}`)
+          : '-';
+
+        const textMap = {
+          '{{albero_n}}': t.albero_n || '-',
+          '{{data}}': t.data || '-',
+          '{{committente}}': t.committente || '-',
+          '{{operatore}}': t.operatore || '-',
+          '{{specie}}': t.specie || '-',
+          '{{ubicazione}}': t.ubicazione || '-',
+          '{{citta}}': t.citta || '-',
+          '{{h_albero}}': t.h_albero || '-',
+          '{{h_tronco}}': t.h_tronco || '-',
+          '{{circ_fusto}}': t.circ_fusto || '-',
+          '{{diam_chioma}}': t.diam_chioma || '-',
+          '{{biforcazione}}': t.biforcazione || '-',
+          '{{inclinazione}}': t.inclinazione || '-',
+          '{{stadio}}': t.stadio || '-',
+          '{{forza}}': t.forza || '-',
+          '{{osservazioni chioma}}': t.obs_chioma || 'Nessuna anomalia rilevata.',
+          '{{osservazioni fusto}}': t.obs_fusto || 'Nessuna anomalia rilevata.',
+          '{{osservazioni colletto/zona Rw}}': t.obs_colletto || 'Nessuna anomalia rilevata.',
+          '{{interventi proposti}}': t.interventi || 'Nessun intervento urgente richiesto.',
+          '{{cpc}}': t.cpc ? `Classe ${t.cpc}` : '-',
+          '{{rivedibilita}}': rivedibilitaText
+        };
+
+        for (const [placeholder, val] of Object.entries(textMap)) {
+          bodyChunk = bodyChunk.split(placeholder).join(escapeXml(val));
+        }
+
+        // 3. Foto con deduplicazione media nel file .docx e piena altezza in Pagina 2
+        const mediaCache = new Map();
+        const photoSlots = [
+          { tag: '{{foto_gen}}', dataUrl: t.foto1, maxW: 195, maxH: 145 },
+          { tag: '{{foto_part1}}', dataUrl: t.foto2, maxW: 175, maxH: 145 },
+          { tag: '{{foto_part2}}', dataUrl: t.foto3, maxW: 175, maxH: 145 },
+          { tag: '{{foto_gen_big}}', dataUrl: t.foto1, maxW: 310, maxH: 418 },
+          { tag: '{{foto_part1_big}}', dataUrl: t.foto2, maxW: 310, maxH: 418 },
+          { tag: '{{foto_part2_big}}', dataUrl: t.foto3, maxW: 310, maxH: 418 },
+          { tag: '{{foto_inclinazione}}', dataUrl: t.foto4, maxW: 310, maxH: 418 }
+        ];
+
+        for (const slot of photoSlots) {
+          if (slot.dataUrl && slot.dataUrl.startsWith('data:image')) {
+            let mediaInfo = mediaCache.get(slot.dataUrl);
+            if (!mediaInfo) {
+              const dims = await getImageDimensions(slot.dataUrl);
+              const mediaFileName = `vta_photo_${imgCounter}.jpg`;
+              baseZip.file(`word/media/${mediaFileName}`, base64ToUint8Array(slot.dataUrl));
+              mediaInfo = { mediaFileName, dims };
+              mediaCache.set(slot.dataUrl, mediaInfo);
+            }
+
+            const ratio = Math.min(slot.maxW / mediaInfo.dims.w, slot.maxH / mediaInfo.dims.h);
+            const finalW = Math.round(mediaInfo.dims.w * ratio);
+            const finalH = Math.round(mediaInfo.dims.h * ratio);
+
+            const rId = `rIdVtaImg${imgCounter}`;
+            relsXml = relsXml.replace(
+              '</Relationships>',
+              `<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${mediaInfo.mediaFileName}"/></Relationships>`
+            );
+
+            const drawingXml = buildWordDrawingXml(rId, finalW, finalH, imgCounter);
+            bodyChunk = bodyChunk.split(`<w:t>${slot.tag}</w:t>`).join(drawingXml);
+            bodyChunk = bodyChunk.split(slot.tag).join('');
+            imgCounter++;
+          } else {
+            bodyChunk = bodyChunk.split(slot.tag).join('Nessuna foto allegata');
+          }
+        }
+
+        if (tIdx > 0) {
+          combinedBodies += `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
+        }
+        combinedBodies += bodyChunk;
+      }
+
+      const finalDocXml =
+        baseDocXml.slice(0, bodyStart) +
+        combinedBodies +
+        sectPrXml +
+        baseDocXml.slice(bodyEnd);
+
+      baseZip.file('word/document.xml', finalDocXml);
+      baseZip.file('word/_rels/document.xml.rels', relsXml);
+      baseZip.file('[Content_Types].xml', contentTypesXml);
+
+      return await baseZip.generateAsync({
+        type: 'blob',
+        mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      });
+    }
+
+    // Esportazione singola scheda dal modulo: SENZA riassunto iniziale (includeCover = false)
+    async function exportCurrentSchedaDocx() {
+      try {
+        const record = getFormData();
+        const blob = await fillCustomTemplateForTrees([record], false);
+        if (!blob) return;
+        downloadBlobSafe(blob, `Scheda_VTA_Albero_${record.albero_n || 'ND'}.docx`);
+        showToast('Scheda Word esportata sul template originale!');
+      } catch (err) {
+        console.error(err);
+        showToast('Errore export Word: ' + (err.message || 'verifica il template .docx'));
+      }
+    }
+
+    // Esportazione singola scheda dall'archivio: SENZA riassunto iniziale (includeCover = false)
+    async function exportSingleTreeDocx(id) {
+      try {
+        const t = trees.find(item => item.id === id);
+        if (!t) {
+          showToast('Scheda non trovata in archivio');
+          return;
+        }
+        const blob = await fillCustomTemplateForTrees([t], false);
+        if (!blob) return;
+        downloadBlobSafe(blob, `Scheda_VTA_Albero_${t.albero_n || 'ND'}.docx`);
+        showToast(`Scheda Albero N° ${t.albero_n} esportata!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Errore export Word: ' + (err.message || 'verifica il template .docx'));
+      }
+    }
+
+    // Esportazione completa archivio (fino a 100+ alberi): CON riassunto iniziale (includeCover = true)
+    async function exportAllArchiveDocx() {
+      if (trees.length === 0) {
+        showToast('Nessun albero in archivio da esportare');
+        return;
+      }
+      try {
+        showToast(`Generazione documento Word per ${trees.length} schede in corso...`);
+        const blob = await fillCustomTemplateForTrees(trees, true);
+        if (!blob) return;
+        downloadBlobSafe(blob, `Censimento_VTA_Completo_${new Date().toISOString().slice(0, 10)}.docx`);
+        showToast(`Esportate ${trees.length} schede con riassunto iniziale!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Errore export completo Word: ' + (err.message || 'errore generazione'));
+      }
+    }
+
+    // ==========================================
+    // EXPORT SCHEDA VTA IN PDF (A4 PROFESSIONALE)
+    // ==========================================
+    async function generateVtaPdfForTrees(treeList, filename, includeCover = false) {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pageW = 210;
+
+      if (includeCover) {
+        const stats = computeVtaSummaryStats(treeList);
+        pdf.setFillColor(27, 67, 50);
+        pdf.rect(0, 0, pageW, 34, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(15);
+        pdf.text('RELAZIONE DI CENSIMENTO ARBOREO E VALUTAZIONE V.T.A.', 10, 15);
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(9.5);
+        pdf.setTextColor(183, 228, 199);
+        pdf.text('Visual Tree Assessment · Riepilogo Generale ed Elenco Esemplari', 10, 23);
+
+        let cy = 44;
+        pdf.setTextColor(27, 67, 50);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(11);
+        pdf.text('1. DATI GENERALI DEL RILIEVO', 10, cy);
+        cy += 4;
+
+        const drawCovLine = (lbl, val) => {
+          pdf.setDrawColor(203, 213, 225);
+          pdf.setFillColor(244, 247, 245);
+          pdf.rect(10, cy, 55, 7.5, 'FD');
+          pdf.setFillColor(255, 255, 255);
+          pdf.rect(65, cy, 135, 7.5, 'FD');
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(8.5);
+          pdf.setTextColor(30, 41, 59);
+          pdf.text(lbl, 12, cy + 5);
+          pdf.setFont('helvetica', 'normal');
+          pdf.text(String(val || '-'), 67, cy + 5);
+          cy += 7.5;
+        };
+
+        drawCovLine('Committente:', stats.committente);
+        drawCovLine('Località / Area:', `${stats.ubicazione} - ${stats.citta}`);
+        drawCovLine('Tecnico Rilevatore:', stats.operatore);
+        drawCovLine('Periodo Rilievo:', stats.periodo);
+        drawCovLine('Totale Esemplari:', `${stats.total} alberi censiti`);
+
+        cy += 8;
+        pdf.setTextColor(27, 67, 50);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(11);
+        pdf.text('2. RIPARTIZIONE PER CLASSE C.P.C.', 10, cy);
+        cy += 4;
+
+        const cpcBoxes = [
+          { lbl: `A: ${stats.counts['A']}`, rgb: [22, 163, 74] },
+          { lbl: `B: ${stats.counts['B']}`, rgb: [37, 99, 235] },
+          { lbl: `C: ${stats.counts['C']}`, rgb: [234, 179, 8] },
+          { lbl: `C/D: ${stats.counts['C/D']}`, rgb: [249, 115, 22] },
+          { lbl: `D: ${stats.counts['D']}`, rgb: [220, 38, 38] }
+        ];
+        cpcBoxes.forEach((b, idx) => {
+          const bx = 10 + idx * 38.4;
+          pdf.setFillColor(...b.rgb);
+          pdf.rect(bx, cy, 36.4, 9, 'F');
+          pdf.setTextColor(255, 255, 255);
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(9.5);
+          pdf.text(b.lbl, bx + 18.2, cy + 6, { align: 'center' });
+        });
+        cy += 16;
+
+        pdf.setTextColor(27, 67, 50);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(11);
+        pdf.text('3. ELENCO SINTETICO DELLE SCHEDE', 10, cy);
+        cy += 4;
+
+        pdf.setFillColor(27, 67, 50);
+        pdf.rect(10, cy, 190, 7, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFontSize(8);
+        pdf.text('N°', 13, cy + 4.8);
+        pdf.text('Specie', 28, cy + 4.8);
+        pdf.text('Circ.', 105, cy + 4.8);
+        pdf.text('H (m)', 125, cy + 4.8);
+        pdf.text('C.P.C.', 145, cy + 4.8);
+        pdf.text('Rivedibilità', 168, cy + 4.8);
+        cy += 7;
+
+        pdf.setFont('helvetica', 'normal');
+        for (let idx = 0; idx < treeList.length; idx++) {
+          if (cy > 275) {
+            pdf.addPage();
+            cy = 15;
+          }
+          const t = treeList[idx];
+          if (idx % 2 === 1) {
+            pdf.setFillColor(244, 247, 245);
+            pdf.rect(10, cy, 190, 6.5, 'F');
+          }
+          pdf.setTextColor(30, 41, 59);
+          pdf.text(String(t.albero_n || '-'), 13, cy + 4.5);
+          pdf.text(String(t.specie || '-').slice(0, 40), 28, cy + 4.5);
+          pdf.text(t.circ_fusto ? `${t.circ_fusto} cm` : '-', 105, cy + 4.5);
+          pdf.text(t.h_albero ? `${t.h_albero} m` : '-', 125, cy + 4.5);
+          pdf.text(String(t.cpc || '-'), 145, cy + 4.5);
+          if (t.rivedibilita === 'ABBATTIMENTO') pdf.setTextColor(185, 28, 28);
+          pdf.text(String(t.rivedibilita || '-'), 168, cy + 4.5);
+          cy += 6.5;
+        }
+        pdf.addPage();
+      }
+
+      for (let i = 0; i < treeList.length; i++) {
+        const t = treeList[i];
+        if (i > 0) pdf.addPage();
+
+        pdf.setFillColor(27, 67, 50);
+        pdf.rect(10, 10, 190, 18, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(13);
+        pdf.text(`SCHEDA DI RILIEVO ARBOREO E VALUTAZIONE V.T.A. - ALBERO N° ${t.albero_n || '-'}`, 14, 20);
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(8.5);
+        pdf.setTextColor(183, 228, 199);
+        pdf.text(`Data rilievo: ${t.data || '-'}   |   Operatore: ${t.operatore || 'Dott. Per. Agr. Fabio Bettini'}`, 14, 25.5);
+
+        let y = 34;
+        pdf.setFillColor(232, 243, 238);
+        pdf.rect(10, y, 190, 7, 'F');
+        pdf.setTextColor(27, 67, 50);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(9.5);
+        pdf.text('1. IDENTIFICAZIONE E LOCALIZZAZIONE', 13, y + 5);
+        y += 9;
+
+        const drawField = (label, val, x, yy) => {
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(8);
+          pdf.setTextColor(71, 85, 105);
+          pdf.text(label, x, yy);
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(9);
+          pdf.setTextColor(15, 23, 42);
+          pdf.text(String(val || '-'), x, yy + 4.2);
+        };
+
+        drawField('Committente', t.committente, 13, y);
+        drawField('Specie', t.specie, 105, y);
+        y += 10;
+        drawField('Ubicazione', t.ubicazione, 13, y);
+        drawField('Città / Comune', t.citta, 105, y);
+        y += 10;
+        drawField('Coordinate GPS', t.gps, 13, y);
+        y += 10;
+
+        pdf.setFillColor(232, 243, 238);
+        pdf.rect(10, y, 190, 7, 'F');
+        pdf.setTextColor(27, 67, 50);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(9.5);
+        pdf.text('2. PARAMETRI DENDROMETRICI E STRUTTURALI', 13, y + 5);
+        y += 9;
+
+        drawField('Altezza albero (m)', t.h_albero, 13, y);
+        drawField('Altezza tronco (m)', t.h_tronco, 60, y);
+        drawField('Circonferenza (cm)', t.circ_fusto, 108, y);
+        drawField('Diam. chioma (m)', t.diam_chioma, 156, y);
+        y += 10;
+        drawField('Biforcazione', t.biforcazione, 13, y);
+        drawField('Inclinazione', t.inclinazione, 60, y);
+        drawField('Stadio vegetativo', t.stadio, 128, y);
+        drawField('Forza / Vigore', t.forza, 166, y);
+        y += 10;
+
+        pdf.setFillColor(232, 243, 238);
+        pdf.rect(10, y, 190, 7, 'F');
+        pdf.setTextColor(27, 67, 50);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(9.5);
+        pdf.text('3. ESAME VISIVO (CHIOMA, FUSTO, COLLETTO / ZONA RW)', 13, y + 5);
+        y += 9;
+
+        const addWrappedBlock = (title, text) => {
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(8.5);
+          pdf.setTextColor(27, 67, 50);
+          pdf.text(title, 13, y);
+          y += 4;
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(8.5);
+          pdf.setTextColor(30, 41, 59);
+          const lines = pdf.splitTextToSize(String(text || 'Nessuna anomalia rilevata.'), 184);
+          pdf.text(lines, 13, y);
+          y += lines.length * 4 + 3;
+        };
+
+        addWrappedBlock('Osservazioni Chioma:', t.obs_chioma);
+        addWrappedBlock('Osservazioni Fusto:', t.obs_fusto);
+        addWrappedBlock('Osservazioni Colletto / Zona Rw:', t.obs_colletto);
+
+        pdf.setFillColor(232, 243, 238);
+        pdf.rect(10, y, 190, 7, 'F');
+        pdf.setTextColor(27, 67, 50);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(9.5);
+        pdf.text('4. CLASSE C.P.C., RIVEDIBILITÀ E INTERVENTI PROPOSTI', 13, y + 5);
+        y += 9;
+
+        drawField('Classe C.P.C. Proposta', t.cpc ? `Classe ${t.cpc}` : '-', 13, y);
+        drawField('Rivedibilità / Esito', t.rivedibilita || '-', 105, y);
+        y += 10;
+        addWrappedBlock('Interventi Proposti:', t.interventi || 'Nessun intervento urgente richiesto.');
+
+        pdf.addPage();
+        pdf.setFillColor(27, 67, 50);
+        pdf.rect(10, 10, 190, 14, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(11);
+        pdf.text(`DOCUMENTAZIONE FOTOGRAFICA - ALBERO N° ${t.albero_n || '-'} (${t.specie || ''})`, 14, 19);
+
+        const slots = [
+          { title: 'FOTO 1 - Vista Generale', img: t.foto1, x: 10, y: 28 },
+          { title: 'FOTO 2 - Particolari 1', img: t.foto2, x: 107, y: 28 },
+          { title: 'FOTO 3 - Particolari 2', img: t.foto3, x: 10, y: 156 },
+          { title: 'FOTO 4 - Inclinazione / Dettaglio', img: t.foto4, x: 107, y: 156 }
+        ];
+
+        for (const s of slots) {
+          pdf.setDrawColor(203, 213, 225);
+          pdf.rect(s.x, s.y, 93, 122);
+          pdf.setFillColor(241, 245, 249);
+          pdf.rect(s.x, s.y, 93, 7, 'F');
+          pdf.setTextColor(30, 41, 59);
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(8);
+          pdf.text(s.title, s.x + 3, s.y + 4.8);
+
+          if (s.img && s.img.startsWith('data:image')) {
+            try {
+              const dims = await getImageDimensions(s.img);
+              const boxW = 89;
+              const boxH = 111;
+              const ratio = Math.min(boxW / dims.w, boxH / dims.h);
+              const fw = dims.w * ratio;
+              const fh = dims.h * ratio;
+              const ox = s.x + 2 + (boxW - fw) / 2;
+              const oy = s.y + 9 + (boxH - fh) / 2;
+              pdf.addImage(s.img, 'JPEG', ox, oy, fw, fh);
+            } catch (e) {
+              console.warn('Errore inserimento foto PDF:', e);
+            }
+          } else {
+            pdf.setFont('helvetica', 'italic');
+            pdf.setTextColor(148, 163, 184);
+            pdf.text('Nessuna foto allegata', s.x + 46.5, s.y + 62, { align: 'center' });
+          }
+        }
+      }
+
+      pdf.save(filename);
+    }
+
+    async function exportCurrentSchedaPDF() {
+      const record = getFormData();
+      await generateVtaPdfForTrees([record], `Scheda_VTA_Albero_${record.albero_n || 'ND'}.pdf`, false);
+      showToast('Scheda VTA esportata in PDF!');
+    }
+
+    async function exportSingleTreePDF(id) {
+      const t = trees.find(item => item.id === id);
+      if (!t) return;
+      await generateVtaPdfForTrees([t], `Scheda_VTA_Albero_${t.albero_n || 'ND'}.pdf`, false);
+      showToast(`Scheda Albero N° ${t.albero_n} esportata in PDF!`);
+    }
+
+    async function exportAllArchivePDF() {
+      if (trees.length === 0) {
+        showToast('Nessun albero in archivio da esportare');
+        return;
+      }
+      await generateVtaPdfForTrees(trees, `Censimento_VTA_Completo_${new Date().toISOString().slice(0, 10)}.pdf`, true);
+      showToast(`Esportate ${trees.length} schede in PDF!`);
+    }
+
+    // ==========================================
+    // GEMINI API CONFIG & REVISION
+    // ==========================================
+    function openApiKeyModal() {
+      document.getElementById('geminiApiKeyInput').value = localStorage.getItem('gemini_vta_api_key') || '';
+      document.getElementById('apiTestResult').classList.add('hidden');
+      document.getElementById('apiKeyModal').classList.remove('hidden');
+    }
+
+    function closeApiKeyModal() {
+      document.getElementById('apiKeyModal').classList.add('hidden');
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('geminiApiKeyInput').value.trim();
+      localStorage.setItem('gemini_vta_api_key', val);
+      updateApiKeyBadge();
+      closeApiKeyModal();
+      showToast(val ? 'Chiave Gemini API salvata in locale' : 'Chiave Gemini API rimossa');
+    }
+
+    function updateApiKeyBadge() {
+      const key = localStorage.getItem('gemini_vta_api_key');
+      const el = document.getElementById('apiKeyStatusText');
+      if (el) el.textContent = key ? 'Gemini API ✓' : 'Gemini API';
+    }
+
+    async function callGeminiApi(apiKey, promptText) {
+      const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+      let lastError = 'Errore sconosciuto';
+
+      for (const model of models) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+            generationConfig: { temperature: 0.25 }
+          })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text;
+        } else {
+          const errData = await res.json().catch(() => ({}));
+          lastError = errData?.error?.message || `HTTP ${res.status}`;
+        }
+      }
+      throw new Error(lastError);
+    }
+
+    async function testGeminiConnection() {
+      const keyInput = document.getElementById('geminiApiKeyInput').value.trim();
+      const resBox = document.getElementById('apiTestResult');
+      const btn = document.getElementById('btnTestGemini');
+
+      if (!keyInput) {
+        resBox.className = 'text-xs p-2.5 rounded-lg bg-red-50 text-red-700 border border-red-200';
+        resBox.textContent = 'Inserisci prima una chiave API valida.';
+        resBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Verifica...';
+      try {
+        await callGeminiApi(keyInput, 'Rispondi solo con: OK');
+        resBox.className = 'text-xs p-2.5 rounded-lg bg-green-50 text-green-800 border border-green-200';
+        resBox.textContent = 'Connessione a Google Gemini riuscita!';
+        resBox.classList.remove('hidden');
+      } catch (err) {
+        resBox.className = 'text-xs p-2.5 rounded-lg bg-red-50 text-red-700 border border-red-200';
+        resBox.textContent = `Errore: ${err.message}`;
+        resBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Testa Connessione';
+      }
+    }
+
+    async function refineObservationsWithGemini() {
+      const apiKey = localStorage.getItem('gemini_vta_api_key');
+      if (!apiKey) {
+        showToast('Inserisci prima la tua chiave API di Gemini');
+        openApiKeyModal();
+        return;
+      }
+
+      const chioma = document.getElementById('obs_chioma').value.trim();
+      const fusto = document.getElementById('obs_fusto').value.trim();
+      const colletto = document.getElementById('obs_colletto').value.trim();
+
+      if (!chioma && !fusto && !colletto) {
+        showToast('Scrivi almeno una nota nei campi di osservazione');
+        return;
+      }
+
+      const btn = document.getElementById('btnGeminiRefine');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Revisione tecnica...</span>';
+
+      const prompt = `Sei un dottore agronomo/forestale esperto in arboricoltura e metodologia VTA (Visual Tree Assessment).
+Correggi ortografia e grammatica e rendi il lessico rigorosamente tecnico-arboricolturale professionale in italiano, senza inventare difetti non menzionati.
+Restituisci SOLO un oggetto JSON valido con le chiavi "chioma", "fusto", "colletto".
+
+Input:
+- chioma: "${chioma}"
+- fusto: "${fusto}"
+- colletto: "${colletto}"`;
+
+      try {
+        const rawText = await callGeminiApi(apiKey, prompt);
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('Risposta non valida dal modello');
+        const parsed = JSON.parse(jsonMatch[0]);
+
+        if (chioma && parsed.chioma) document.getElementById('obs_chioma').value = parsed.chioma;
+        if (fusto && parsed.fusto) document.getElementById('obs_fusto').value = parsed.fusto;
+        if (colletto && parsed.colletto) document.getElementById('obs_colletto').value = parsed.colletto;
+
+        showToast('Osservazioni VTA revisionate con terminologia tecnica!');
+      } catch (err) {
+        console.error(err);
+        showToast(`Errore Gemini: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    // ==========================================
+    // GEOLOCALIZZAZIONE GPS
+    // ==========================================
+    function getGPS() {
+      if (!navigator.geolocation) {
+        showToast('Geolocalizzazione non supportata dal dispositivo');
+        return;
+      }
+      showToast('Acquisizione satelliti GPS in corso...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lon = pos.coords.longitude.toFixed(6);
+          document.getElementById('gps').value = `${lat}, ${lon}`;
+          showToast(`Coordinate acquisite (±${Math.round(pos.coords.accuracy)} m)`);
+        },
+        (err) => showToast('Errore GPS: ' + err.message),
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    }
+
+    // ==========================================
+    // GESTIONE FOTO (COMPRESSIONE OTTIMIZZATA)
+    // ==========================================
+    function handlePhotoUpload(event, slot) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 900;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          currentPhotos[slot] = dataUrl;
+          renderPhotoPreview(slot, dataUrl);
+          showToast(`Foto ${slot} acquisita e ottimizzata`);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderPhotoPreview(slot, dataUrl) {
+      const box = document.getElementById('preview-foto' + slot);
+      if (dataUrl) {
+        box.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover" />`;
+      } else {
+        box.innerHTML = `<span class="text-xs text-slate-400">Nessuna foto</span>`;
+      }
+    }
+
+    function clearPhoto(slot) {
+      currentPhotos[slot] = '';
+      renderPhotoPreview(slot, '');
+    }
+
+    // ==========================================
+    // CRUD ARCHIVIO ALBERI (INDEXEDDB)
+    // ==========================================
+    function getFormData() {
+      const editId = document.getElementById('editId').value;
+      return {
+        id: editId || 'tree_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        albero_n: document.getElementById('albero_n').value.trim(),
+        data: document.getElementById('data').value,
+        committente: document.getElementById('committente').value.trim(),
+        operatore: document.getElementById('operatore').value.trim(),
+        specie: document.getElementById('specie').value.trim(),
+        ubicazione: document.getElementById('ubicazione').value.trim(),
+        citta: document.getElementById('citta').value.trim(),
+        gps: document.getElementById('gps').value.trim(),
+        h_albero: document.getElementById('h_albero').value,
+        h_tronco: document.getElementById('h_tronco').value,
+        circ_fusto: document.getElementById('circ_fusto').value,
+        diam_chioma: document.getElementById('diam_chioma').value,
+        biforcazione: document.getElementById('biforcazione').value.trim(),
+        inclinazione: document.getElementById('inclinazione').value.trim(),
+        stadio: document.getElementById('stadio').value,
+        forza: document.getElementById('forza').value,
+        obs_chioma: document.getElementById('obs_chioma').value.trim(),
+        obs_fusto: document.getElementById('obs_fusto').value.trim(),
+        obs_colletto: document.getElementById('obs_colletto').value.trim(),
+        cpc: document.getElementById('cpc').value,
+        rivedibilita: document.getElementById('rivedibilita').value,
+        interventi: document.getElementById('interventi').value.trim(),
+        foto1: currentPhotos[1],
+        foto2: currentPhotos[2],
+        foto3: currentPhotos[3],
+        foto4: currentPhotos[4]
+      };
+    }
+
+    async function saveTree(e) {
+      e.preventDefault();
+      const record = getFormData();
+      const idx = trees.findIndex(t => t.id === record.id);
+      if (idx >= 0) {
+        trees[idx] = record;
+        showToast(`Scheda Albero N° ${record.albero_n} aggiornata in archivio`);
+      } else {
+        trees.push(record);
+        document.getElementById('editId').value = record.id;
+        showToast(`Scheda Albero N° ${record.albero_n} salvata in archivio (${trees.length} totali)`);
+      }
+      trees.sort((a, b) => String(a.albero_n || '').localeCompare(String(b.albero_n || ''), undefined, { numeric: true }));
+      await saveTreeToDb(record);
+      renderArchive();
+    }
+
+    function resetForm() {
+      document.getElementById('vtaForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('data').valueAsDate = new Date();
+      currentPhotos = { 1: '', 2: '', 3: '', 4: '' };
+      [1, 2, 3, 4].forEach(s => renderPhotoPreview(s, ''));
+      updateRivedibilitaStyle();
+      switchTab('scheda');
+      showToast('Nuova scheda VTA pronta');
+    }
+
+    function editTree(id) {
+      const t = trees.find(item => item.id === id);
+      if (!t) return;
+      document.getElementById('editId').value = t.id;
+      document.getElementById('albero_n').value = t.albero_n || '';
+      document.getElementById('data').value = t.data || '';
+      document.getElementById('committente').value = t.committente || '';
+      document.getElementById('operatore').value = t.operatore || '';
+      document.getElementById('specie').value = t.specie || '';
+      document.getElementById('ubicazione').value = t.ubicazione || '';
+      document.getElementById('citta').value = t.citta || '';
+      document.getElementById('gps').value = t.gps || '';
+      document.getElementById('h_albero').value = t.h_albero || '';
+      document.getElementById('h_tronco').value = t.h_tronco || '';
+      document.getElementById('circ_fusto').value = t.circ_fusto || '';
+      document.getElementById('diam_chioma').value = t.diam_chioma || '';
+      document.getElementById('biforcazione').value = t.biforcazione || '';
+      document.getElementById('inclinazione').value = t.inclinazione || '';
+      document.getElementById('stadio').value = t.stadio || '';
+      document.getElementById('forza').value = t.forza || '';
+      document.getElementById('obs_chioma').value = t.obs_chioma || '';
+      document.getElementById('obs_fusto').value = t.obs_fusto || '';
+      document.getElementById('obs_colletto').value = t.obs_colletto || '';
+      document.getElementById('cpc').value = t.cpc || '';
+
+      const rivSel = document.getElementById('rivedibilita');
+      const cleanRiv = (t.rivedibilita || '').replace(/^Rivedibilità:\s*/i, '').trim();
+      if ([...rivSel.options].some(o => o.value === cleanRiv)) {
+        rivSel.value = cleanRiv;
+      } else {
+        rivSel.value = '';
+      }
+      updateRivedibilitaStyle();
+
+      document.getElementById('interventi').value = t.interventi || '';
+
+      currentPhotos = {
+        1: t.foto1 || '',
+        2: t.foto2 || '',
+        3: t.foto3 || '',
+        4: t.foto4 || ''
+      };
+      [1, 2, 3, 4].forEach(s => renderPhotoPreview(s, currentPhotos[s]));
+      switchTab('scheda');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function deleteTree(id) {
+      if (!confirm('Eliminare definitivamente questa scheda VTA?')) return;
+      trees = trees.filter(t => t.id !== id);
+      await deleteTreeFromDb(id);
+      renderArchive();
+      showToast('Scheda eliminata dall\'archivio');
+    }
+
+    function getCpcBadgeHtml(cpc) {
+      const colors = {
+        'A': 'bg-green-100 text-green-800 border-green-300',
+        'B': 'bg-blue-100 text-blue-800 border-blue-300',
+        'C': 'bg-yellow-100 text-yellow-800 border-yellow-300',
+        'C/D': 'bg-orange-100 text-orange-800 border-orange-300',
+        'D': 'bg-red-100 text-red-800 border-red-300'
+      };
+      const cls = colors[cpc] || 'bg-slate-100 text-slate-700 border-slate-300';
+      return `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${cls}">${cpc || '-'}</span>`;
+    }
+
+    function renderArchive() {
+      const badge = document.getElementById('count-badge');
+      if (badge) badge.textContent = trees.length;
+      const tbody = document.getElementById('archiveTableBody');
+      if (!tbody) return;
+      if (trees.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-xs">Nessuna scheda VTA salvata in archivio. Compila il modulo nella prima scheda.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = trees.map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-3 font-bold text-[#1b4332]">${escapeXml(t.albero_n)}</td>
+          <td class="py-3 px-3 italic">${escapeXml(t.specie)}</td>
+          <td class="py-3 px-3 text-slate-600">${escapeXml(t.ubicazione || '-')}</td>
+          <td class="py-3 px-3">${t.circ_fusto ? escapeXml(t.circ_fusto) + ' cm' : '-'}</td>
+          <td class="py-3 px-3">${t.h_albero ? escapeXml(t.h_albero) + ' m' : '-'}</td>
+          <td class="py-3 px-3">${getCpcBadgeHtml(t.cpc)}</td>
+          <td class="py-3 px-3 text-xs ${t.rivedibilita === 'ABBATTIMENTO' ? 'text-red-700 font-bold' : ''}">${escapeXml(t.rivedibilita || '-')}</td>
+          <td class="py-3 px-3 text-right space-x-1 whitespace-nowrap">
+            <button type="button" onclick="exportSingleTreePDF('${t.id}')" title="Esporta PDF (.pdf)" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 rounded text-xs font-semibold">PDF</button>
+            <button type="button" onclick="exportSingleTreeDocx('${t.id}')" title="Esporta Word (.docx)" class="px-2.5 py-1.5 bg-[#e8f3ee] hover:bg-[#d1e7dd] text-[#1b4332] rounded text-xs font-semibold">Word</button>
+            <button type="button" onclick="editTree('${t.id}')" title="Modifica" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs font-semibold">Modifica</button>
+            <button type="button" onclick="deleteTree('${t.id}')" title="Elimina" class="px-2.5 py-1.5 bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-700 rounded text-xs font-semibold">Elimina</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function exportArchiveJSON() {
+      const blob = new Blob([JSON.stringify(trees, null, 2)], { type: 'application/json' });
+      downloadBlobSafe(blob, `backup_censimento_VTA_${new Date().toISOString().slice(0, 10)}.json`);
+    }
+
+    function importArchiveJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(ev) {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (Array.isArray(imported)) {
+            trees = imported;
+            trees.sort((a, b) => String(a.albero_n || '').localeCompare(String(b.albero_n || ''), undefined, { numeric: true }));
+            await saveAllTreesToDb(trees);
+            renderArchive();
+            showToast(`Ripristinate ${trees.length} schede dall'archivio JSON`);
+          }
+        } catch (err) {
+          showToast('File JSON non valido');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==========================================
+    // LEAFLET ORTHOPHOTO MAP & A3 VERTICAL EXPORTS
+    // ==========================================
+    function getCpcHexColor(cpc) {
+      const mapColors = {
+        'A': '#16a34a',
+        'B': '#2563eb',
+        'C': '#eab308',
+        'C/D': '#f97316',
+        'D': '#dc2626'
+      };
+      return mapColors[cpc] || '#64748b';
+    }
+
+    function parseGpsCoords(gpsStr) {
+      if (!gpsStr) return null;
+      const parts = gpsStr.split(',').map(s => parseFloat(s.trim()));
+      if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+        return [parts[0], parts[1]];
+      }
+      return null;
+    }
+
+    function initOrUpdateMap() {
+      if (!map) {
+        map = L.map('map', { preferCanvas: true }).setView([41.902782, 12.496366], 16);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Ortofoto Esri World Imagery',
+          maxZoom: 20,
+          crossOrigin: true
+        }).addTo(map);
+        markersLayer = L.layerGroup().addTo(map);
+      }
+      setTimeout(() => {
+        map.invalidateSize();
+        renderMapMarkers();
+      }, 200);
+    }
+
+    function renderMapMarkers() {
+      if (!markersLayer) return;
+      markersLayer.clearLayers();
+      const bounds = [];
+
+      trees.forEach(t => {
+        const coords = parseGpsCoords(t.gps);
+        if (coords) {
+          bounds.push(coords);
+          const color = getCpcHexColor(t.cpc);
+          const marker = L.circleMarker(coords, {
+            radius: 10,
+            fillColor: color,
+            color: '#ffffff',
+            weight: 2.5,
+            opacity: 1,
+            fillOpacity: 0.92
+          });
+
+          const gmapsUrl = `https://www.google.com/maps?q=${coords[0]},${coords[1]}`;
+          marker.bindPopup(`
+            <div class="text-xs space-y-1">
+              <div class="font-bold text-[#1b4332] text-sm">Albero N° ${escapeXml(t.albero_n)}</div>
+              <div class="italic text-slate-700">${escapeXml(t.specie)}</div>
+              <div><strong>Classe C.P.C.:</strong> ${escapeXml(t.cpc || '-')}</div>
+              <div><strong>H:</strong> ${escapeXml(t.h_albero || '-')} m | <strong>Circ.:</strong> ${escapeXml(t.circ_fusto || '-')} cm</div>
+              <div class="pt-1"><a href="${gmapsUrl}" target="_blank" class="text-blue-600 underline font-semibold">Apri su Google Maps ↗</a></div>
+            </div>
+          `);
+          marker.addTo(markersLayer);
+        }
+      });
+
+      if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [50, 50], maxZoom: 19 });
+      }
+    }
+
+    function centerMapOnTrees() {
+      renderMapMarkers();
+    }
+
+    async function captureMapDataUrl() {
+      const mapEl = document.getElementById('map');
+      const canvas = await html2canvas(mapEl, {
+        useCORS: true,
+        allowTaint: false,
+        scale: 2
+      });
+      return canvas.toDataURL('image/png');
+    }
+
+    async function exportA3VerticalPDF() {
+      showToast('Generazione Tavola UNI A3 Verticale PDF in corso...');
+      try {
+        const mapImgData = await captureMapDataUrl();
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a3' });
+
+        const pageW = 297;
+        const pageH = 420;
+        const margin = 10;
+
+        pdf.setDrawColor(27, 67, 50);
+        pdf.setLineWidth(0.8);
+        pdf.rect(margin, margin, pageW - margin * 2, pageH - margin * 2);
+
+        pdf.setFillColor(27, 67, 50);
+        pdf.rect(margin, margin, pageW - margin * 2, 16, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(13);
+        pdf.text('PLANIMETRIA SU ORTOFOTO GPS - CENSIMENTO ARBOREO E VALUTAZIONE V.T.A.', margin + 5, margin + 10.5);
+
+        const imgX = margin + 4;
+        const imgY = margin + 20;
+        const imgW = pageW - margin * 2 - 8;
+        const imgH = 265;
+        pdf.addImage(mapImgData, 'PNG', imgX, imgY, imgW, imgH);
+        pdf.setDrawColor(148, 163, 184);
+        pdf.setLineWidth(0.3);
+        pdf.rect(imgX, imgY, imgW, imgH);
+
+        const legY = imgY + imgH + 4;
+        pdf.setFillColor(241, 245, 249);
+        pdf.rect(imgX, legY, imgW, 12, 'F');
+        pdf.setTextColor(27, 67, 50);
+        pdf.setFontSize(8.5);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text('LEGENDA CLASSI C.P.C.:', imgX + 4, legY + 7.5);
+
+        const legendItems = [
+          { label: 'A (Trascurabile)', color: [22, 163, 74] },
+          { label: 'B (Bassa)', color: [37, 99, 235] },
+          { label: 'C (Moderata)', color: [234, 179, 8] },
+          { label: 'C/D (Elevata)', color: [249, 115, 22] },
+          { label: 'D (Estrema)', color: [220, 38, 38] }
+        ];
+        let lx = imgX + 52;
+        legendItems.forEach(item => {
+          pdf.setFillColor(...item.color);
+          pdf.circle(lx, legY + 6.2, 2.2, 'F');
+          pdf.setTextColor(30, 41, 59);
+          pdf.setFont('helvetica', 'normal');
+          pdf.text(item.label, lx + 4, legY + 7.5);
+          lx += 43;
+        });
+
+        let ty = legY + 16;
+        pdf.setFillColor(45, 106, 79);
+        pdf.rect(imgX, ty, imgW, 7, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(8);
+        pdf.text('N°', imgX + 3, ty + 4.8);
+        pdf.text('Specie', imgX + 22, ty + 4.8);
+        pdf.text('Coordinate GPS', imgX + 110, ty + 4.8);
+        pdf.text('Circ. (cm)', imgX + 175, ty + 4.8);
+        pdf.text('H (m)', imgX + 205, ty + 4.8);
+        pdf.text('C.P.C.', imgX + 230, ty + 4.8);
+        pdf.text('Rivedibilità', imgX + 252, ty + 4.8);
+
+        ty += 7;
+        pdf.setTextColor(30, 41, 59);
+        pdf.setFont('helvetica', 'normal');
+        const maxRows = Math.min(trees.length, 11);
+        for (let i = 0; i < maxRows; i++) {
+          const t = trees[i];
+          if (i % 2 === 1) {
+            pdf.setFillColor(248, 250, 252);
+            pdf.rect(imgX, ty, imgW, 6, 'F');
+          }
+          pdf.text(String(t.albero_n || '-'), imgX + 3, ty + 4.2);
+          pdf.text(String(t.specie || '-').slice(0, 45), imgX + 22, ty + 4.2);
+          pdf.text(String(t.gps || '-'), imgX + 110, ty + 4.2);
+          pdf.text(String(t.circ_fusto || '-'), imgX + 175, ty + 4.2);
+          pdf.text(String(t.h_albero || '-'), imgX + 205, ty + 4.2);
+          pdf.text(String(t.cpc || '-'), imgX + 230, ty + 4.2);
+          pdf.text(String(t.rivedibilita || '-'), imgX + 252, ty + 4.2);
+          ty += 6;
+        }
+
+        const cartY = pageH - margin - 26;
+        pdf.setDrawColor(27, 67, 50);
+        pdf.setLineWidth(0.5);
+        pdf.rect(imgX, cartY, imgW, 22);
+        pdf.setFillColor(232, 243, 238);
+        pdf.rect(imgX, cartY, 65, 22, 'F');
+
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(9);
+        pdf.setTextColor(27, 67, 50);
+        pdf.text('TAVOLA TECNICA UNI A3', imgX + 4, cartY + 8);
+        pdf.setFontSize(8);
+        pdf.setFont('helvetica', 'normal');
+        pdf.text('Formato: 297 x 420 mm', imgX + 4, cartY + 14);
+        pdf.text(`Alberi censiti: ${trees.length}`, imgX + 4, cartY + 19);
+
+        const comm = trees[0]?.committente || 'Censimento Arboreo V.T.A.';
+        const oper = trees[0]?.operatore || 'Dott. Per. Agr. Fabio Bettini';
+        const dataRil = trees[0]?.data || new Date().toISOString().slice(0, 10);
+
+        pdf.setTextColor(15, 23, 42);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text(`Committente: ${comm}`, imgX + 70, cartY + 8);
+        pdf.setFont('helvetica', 'normal');
+        pdf.text(`Tecnico Rilevatore: ${oper}`, imgX + 70, cartY + 14);
+        pdf.text(`Data Rilievo: ${dataRil}   |   Sistema Riferimento: WGS84 (EPSG:4326)`, imgX + 70, cartY + 19);
+
+        pdf.save(`Tavola_A3_Verticale_VTA_${new Date().toISOString().slice(0, 10)}.pdf`);
+        showToast('Tavola UNI A3 Verticale PDF esportata');
+      } catch (err) {
+        console.error(err);
+        showToast('Errore durante la generazione del PDF A3');
+      }
+    }
+
+    async function exportA3VerticalWord() {
+      showToast('Generazione Tavola UNI A3 Verticale Word (.docx) in corso...');
+      try {
+        const mapImgData = await captureMapDataUrl();
+        const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, BorderStyle, AlignmentType, ImageRun, ShadingType } = docx;
+
+        const borderStyle = {
+          top: { style: BorderStyle.SINGLE, size: 6, color: '1B4332' },
+          bottom: { style: BorderStyle.SINGLE, size: 6, color: '1B4332' },
+          left: { style: BorderStyle.SINGLE, size: 6, color: '1B4332' },
+          right: { style: BorderStyle.SINGLE, size: 6, color: '1B4332' }
+        };
+
+        const table = new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({
+              children: [
+                new TableCell({
+                  borders: borderStyle,
+                  shading: { fill: '1B4332', type: ShadingType.CLEAR },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      spacing: { before: 120, after: 120 },
+                      children: [
+                        new TextRun({
+                          text: 'PLANIMETRIA SU ORTOFOTO GPS - CENSIMENTO ARBOREO E VALUTAZIONE V.T.A.',
+                          bold: true,
+                          color: 'FFFFFF',
+                          size: 28
+                        })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            }),
+            new TableRow({
+              children: [
+                new TableCell({
+                  borders: borderStyle,
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      spacing: { before: 100, after: 100 },
+                      children: [
+                        new ImageRun({
+                          data: base64ToUint8Array(mapImgData),
+                          transformation: { width: 980, height: 1180 }
+                        })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            }),
+            new TableRow({
+              children: [
+                new TableCell({
+                  borders: borderStyle,
+                  shading: { fill: 'F1F5F9', type: ShadingType.CLEAR },
+                  children: [
+                    new Paragraph({
+                      spacing: { before: 80, after: 80 },
+                      children: [
+                        new TextRun({ text: 'LEGENDA CLASSI C.P.C.:   ', bold: true, color: '1B4332', size: 20 }),
+                        new TextRun({ text: '● A (Trascurabile)    ', bold: true, color: '16A34A', size: 20 }),
+                        new TextRun({ text: '● B (Bassa)    ', bold: true, color: '2563EB', size: 20 }),
+                        new TextRun({ text: '● C (Moderata)    ', bold: true, color: 'CA8A04', size: 20 }),
+                        new TextRun({ text: '● C/D (Elevata)    ', bold: true, color: 'EA580C', size: 20 }),
+                        new TextRun({ text: '● D (Estrema)', bold: true, color: 'DC2626', size: 20 })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            }),
+            new TableRow({
+              children: [
+                new TableCell({
+                  borders: borderStyle,
+                  shading: { fill: 'E8F3EE', type: ShadingType.CLEAR },
+                  children: [
+                    new Paragraph({
+                      spacing: { before: 80, after: 40 },
+                      children: [
+                        new TextRun({ text: 'TAVOLA TECNICA UNI A3 VERTICALE (297 x 420 mm)   |   ', bold: true, color: '1B4332', size: 20 }),
+                        new TextRun({ text: `Committente: ${trees[0]?.committente || 'Censimento V.T.A.'}   |   Totale alberi: ${trees.length}`, size: 20 })
+                      ]
+                    }),
+                    new Paragraph({
+                      spacing: { before: 0, after: 80 },
+                      children: [
+                        new TextRun({ text: `Tecnico Rilevatore: ${trees[0]?.operatore || 'Dott. Per. Agr. Fabio Bettini'}   |   Sistema Riferimento: WGS84 (EPSG:4326)`, size: 18, color: '334155' })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            })
+          ]
+        });
+
+        const doc = new Document({
+          sections: [{
+            properties: {
+              page: {
+                size: { width: 16838, height: 23811, orientation: docx.PageOrientation.PORTRAIT },
+                margin: { top: 567, bottom: 567, left: 567, right: 567 }
+              }
+            },
+            children: [table]
+          }]
+        });
+
+        const blob = await Packer.toBlob(doc);
+        downloadBlobSafe(blob, `Tavola_A3_Verticale_VTA_${new Date().toISOString().slice(0, 10)}.docx`);
+        showToast('Tavola UNI A3 Verticale Word (.docx) esportata');
+      } catch (err) {
+        console.error(err);
+        showToast('Errore durante la creazione del Word A3');
+      }
+    }
+
+    // ==========================================
+    // PWA SERVICE WORKER & OFFLINE STATUS
+    // ==========================================
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(() => console.log('Service Worker VTA registrato con successo'))
+          .catch((err) => console.warn('Errore registrazione Service Worker:', err));
+      });
+    }
+
+    window.addEventListener('offline', () => showToast('Modalità Offline attiva: i dati restano salvati in locale'));
+    window.addEventListener('online', () => showToast('Connessione Internet ripristinata'));
+  </script>
+</body>
+</html>
